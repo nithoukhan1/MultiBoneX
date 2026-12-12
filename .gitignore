@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.env
+.venv/
+kaggle.json
+data/
+MultiBoneX/
+MultiBoneX_V2/
+*.pt
+*.pth
+*.ckpt
+*.zip
