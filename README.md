@@ -1,0 +1,15 @@
+# MultiBoneX classification study
+
+**Working title**  
+*Anatomy-Conditioned Multiple-Instance Learning for Joint Region and Abnormality-Status Classification on MultiBoneX V2*
+
+One radiograph produces a distribution over 11 body regions and positive/negative status. The experiment asks whether using the candidate body region when pooling local features improves status discrimination within regions. Status follows the source labels in the release.
+
+| Project record | Contents |
+|---|---|
+| [Study protocol](docs/STUDY_PLAN.md) | Motivation, architecture diagram, implementation, comparisons, evaluation and figures |
+| [Evidence review](docs/LITERATURE.md) | Dated searches, closest published work, claim boundaries and publication assessment |
+| [Experiment operations](docs/RUNBOOK.md) | Directory conventions, GitHub and Kaggle handoff, saved versions, artifacts and verification |
+| [Progress tracker](docs/TRACKER.md) | Completed work, next milestones and run ledger |
+
+**Stage:** study design. Training code, saved Kaggle runs, predictions and performance estimates are pending. The repository contains planning documents. Use the [versioned dataset](https://doi.org/10.6084/m9.figshare.29936561.v2) and follow the originating providers’ terms.
