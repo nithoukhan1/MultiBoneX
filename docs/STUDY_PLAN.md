@@ -48,7 +48,7 @@ flowchart TD
 
 **4. Conditional status head.** Use a shared binary classifier on [z[r], e[r]] to produce q[r] = P(positive | r, image). Include the same embeddings in the shared-pooling control’s status head. This prevents access to region identity alone from explaining a gain.
 
-**5. Three outputs from one distribution.** Joint positive probability for r is g[r]q[r]. Joint negative probability is g[r](1−q[r]). They sum to one over the 22 combinations. Binary positive probability is the sum of all 11 positive entries. Report anatomy argmax, binary at a validation-selected threshold and joint argmax using the named rules. Coherent distributions can have different marginal and joint argmax decisions.
+**5. Three outputs from one distribution.** Joint positive probability for r is `g[r] × q[r]`. Joint negative probability is `g[r] × (1 − q[r])`. They sum to one over the 22 combinations. Binary positive probability is the sum of all 11 positive entries. Report anatomy argmax, binary at a validation-selected threshold and joint argmax using the named rules. Coherent distributions can have different marginal and joint argmax decisions.
 
 **6. Training.** For a training example labeled (r,y), use L = −log g[r] + BCEWithLogits(status_logit[r],y). This is the joint negative log-likelihood. It supervises the correct region’s branch. Gradients also update the shared encoder and scorer. No extra loss is needed for the algebraically derived joint label. Patch attention has no direct lesion supervision. Example: g[wrist]=0.90, q[wrist]=0.80 gives wrist-positive=0.72 and wrist-negative=0.18. Overall positive probability also includes the other ten branches.
 
