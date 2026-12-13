@@ -14,7 +14,7 @@ Updated 13 December 2026. Owner: project researcher. Record dates, immutable evi
 | Nearest-design control and full comparison | Planned | Seven baselines including B7 plus the proposed model. Archive 24 main fits at three seeds, including every trained checkpoint locally. See the [protocol supplement](PROTOCOL_SUPPLEMENT.md). |
 | Ablations and sensitivity analyses | Planned | Region intervention, routing, capacity, encoding and duplicate analyses. |
 | Freeze and internal test | Planned | Dated freeze and locked prediction files. |
-| External evaluation | Planned, cohort eligibility to verify | Provenance, scoped wrist endpoint, overlap and reference-label review. |
+| External evaluation | Optional, no eligible cohort selected | GRAZPEDWRI-DX excluded due to reported overlap. Evaluate another cohort only after verifying independence and endpoint compatibility. |
 | Figures, manuscript, submission checks | Planned | Rebuild figures and metrics; complete reporting checklist and verify venue eligibility. |
 
 ## Experiment ledger
