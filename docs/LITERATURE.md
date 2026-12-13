@@ -1,5 +1,7 @@
 # Evidence review and publication assessment
 
+See the [dated protocol supplement](PROTOCOL_SUPPLEMENT.md) for the closest implementation, the additional comparator and checkpoint archiving.
+
 **Search date:** 13 December 2026. **Scope:** targeted public literature review of musculoskeletal image classification, anatomy-conditioned evidence pooling and hierarchical MIL. Earlier searches in Crossref, Europe PMC and OpenAlex checked direct MultiBoneX use. The present mechanism review used web-indexed primary papers, conference records, PubMed/PMC and arXiv, with follow-up searches for method and author names. It is a scoping review. Coverage can miss unindexed work and different terminology.
 
 ### Search log
