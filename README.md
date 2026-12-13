@@ -8,6 +8,7 @@ One radiograph produces a distribution over 11 body regions and positive/negativ
 | Project record | Contents |
 |---|---|
 | [Study protocol](docs/STUDY_PLAN.md) | Motivation, architecture diagram, implementation, comparisons, evaluation and figures |
+| [Protocol supplement](docs/PROTOCOL_SUPPLEMENT.md) | Closest public implementation, seventh baseline, training defaults and checkpoint archive |
 | [Evidence review](docs/LITERATURE.md) | Dated searches, closest published work, claim boundaries and publication assessment |
 | [Experiment operations](docs/RUNBOOK.md) | Directory conventions, GitHub and Kaggle handoff, saved versions, artifacts and verification |
 | [Progress tracker](docs/TRACKER.md) | Completed work, next milestones and run ledger |
