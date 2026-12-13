@@ -1,5 +1,7 @@
 # Anatomy-conditioned multiple-instance learning on MultiBoneX V2
 
+See the [dated protocol supplement](PROTOCOL_SUPPLEMENT.md) for the closest implementation, the additional comparator and checkpoint archiving.
+
 **Working title:** *Anatomy-Conditioned Multiple-Instance Learning for Joint Region and Abnormality-Status Classification on MultiBoneX V2*
 
 ## Research question and scope
@@ -63,7 +65,7 @@ Build in Python/PyTorch. Separate image indexing and splits, model blocks, train
 
 ## Baselines and experiments
 
-**Six reference models and one proposed model.** The strong disease-specific comparison complements the precise mechanism control. None of the quoted literature scores substitutes for a V2 rerun.
+**Seven reference models and one proposed model.** The strong disease-specific comparison complements the precise mechanism control. None of the quoted literature scores substitutes for a V2 rerun.
 
 | ID | Model | What the comparison tests |
 |---|---|---|
@@ -73,13 +75,14 @@ Build in Python/PyTorch. Separate image indexing and splits, model blocks, train
 | B4 | Factorized anatomy/status heads, whole-image pooling | Value of hierarchy and region-specific decisions without local selection. |
 | B5 | Generic attention MIL shared across regions, same factorized heads | **Primary comparator.** Both models know region identity in the status head. Only the proposed model gives region identity to the patch scorer. |
 | B6 | FAD-MIL-style dual-stream patch aggregation with shared encoder | Comparison to a published fracture-oriented weak supervision method. Document assumptions and deviations. Label it adapted, and evaluate its supported binary endpoint. |
+| B7 | Independent region-specific spatial attention, single-image adaptation of MURA Fusion | Closest implementation control. Match routing, classifier, and backbone with P. |
 | P | Proposed pre-pooling region conditioning, factorized outputs | Primary contrast P minus B5. B2/B3 provide historical task alignment. |
 
 | Stage | Runs to carry out | Decision or evidence |
 |---|---|---|
 | 0. Data and engineering | Kaggle integrity run, split freeze, image inspection, small smoke run per model | Catch metadata leakage and index errors before GPU runs. |
 | 1. Development pilot | B4, B5, P at one paired seed; examine learning curves, regional errors and attention saturation | If P cannot distinguish regions or learn status, diagnose on development only. |
-| 2. Main comparison | B1–B6 and P, three matched training seeds e.g. 17, 41, 73 | 21 main training runs. Pilot runs count only if the final protocol is identical and the inclusion rule is written before reviewing outcomes. |
+| 2. Main comparison | B1–B7 and P, three matched training seeds e.g. 17, 41, 73 | 24 main training runs. Pilot runs count only if the final protocol is identical and the inclusion rule is written before reviewing outcomes. |
 | 3. Component checks | P with a shared embedding for pooling; width-matched B5 if needed; hard routing vs soft marginalization on same checkpoint; compare predicted vs known region as diagnostic | Check whether region conditioning and probabilistic routing explain differences. Identical reparameterizations need no redundant training. |
 | 4. Shortcut and stability checks | Paired P/B5 with matched online augmentation; prespecified alternative split/fold where feasible; compare border-only control and attention concentration on padding; sensitivity excluding ambiguous duplicate candidates | Test dependence on processing, split and borders. P/B5 comparisons use matched conditions. Repeat shortlisted training contrasts across seeds. |
 | 5. Locked internal test | Before opening results freeze checkpoints, thresholds, metrics, exclusions, and primary contrast. Score each final model once per seed and retain prediction files | Include all seeds, classes, failures and confidence intervals. |
