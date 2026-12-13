@@ -11,7 +11,7 @@ Updated 13 December 2026. Owner: project researcher. Record dates, immutable evi
 | Kaggle release verification and split audit | Planned | Dataset version, path/hash comparison, near-duplicate decisions, group-aware split manifest. |
 | Source implementation and smoke notebooks | Planned | Unit checks, numerical tests, tiny-batch overfit, checkpoint parity and run packaging. |
 | Three-arm development pilot | Planned | Matched B4/B5/P runs; document pilot decision. |
-| Full six baselines plus proposed model | Planned | 21 verified main runs for three seeds; record matched comparisons. |
+| Nearest-design control and full comparison | Planned | Seven baselines including B7 plus the proposed model. Archive 24 main fits at three seeds, including every trained checkpoint locally. See the [protocol supplement](PROTOCOL_SUPPLEMENT.md). |
 | Ablations and sensitivity analyses | Planned | Region intervention, routing, capacity, encoding and duplicate analyses. |
 | Freeze and internal test | Planned | Dated freeze and locked prediction files. |
 | External evaluation | Planned, cohort eligibility to verify | Provenance, scoped wrist endpoint, overlap and reference-label review. |
