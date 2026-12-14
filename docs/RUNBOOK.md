@@ -1,5 +1,7 @@
 # Local, GitHub and Kaggle workflow
 
+See the [dated protocol supplement](PROTOCOL_SUPPLEMENT.md) for the closest implementation, the additional comparator and checkpoint archiving.
+
 Use this repository for code, protocols, small run records and notebooks. Keep downloaded image releases in the parent project workspace. The local planning copy is in the project subfolder `classification-study`. The suggested layout below shows the planned implementation directories as well as the current documents.
 
 ~~~text
