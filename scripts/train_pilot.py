@@ -13,7 +13,7 @@ import torchvision, platform
 from train_baseline import (SPLIT,REGIONS,LABELS,Images,split_rows,metrics,atomic_save,
                             save_json,digest,require)
 
-ARMS=('late','early','late_rank','early_rank','independent')
+ARMS=('late','early','late_rank','early_rank','independent','shared')
 
 class RegionalModel(nn.Module):
     def __init__(self,arm,weights):
@@ -26,7 +26,7 @@ class RegionalModel(nn.Module):
         self.emb=nn.Embedding(11,32)
         self.status=nn.Sequential(nn.Linear(160,128),nn.SiLU(),nn.Linear(128,1))
         self.mode=arm.split('_')[0]
-        if self.mode=='independent':
+        if self.mode in ('independent','shared'):
             self.scorers=nn.ModuleList([nn.Sequential(nn.Linear(128,64),nn.Tanh(),nn.Linear(64,1,bias=False)) for _ in REGIONS])
         else:
             self.token=nn.Linear(128,64)
@@ -40,7 +40,7 @@ class RegionalModel(nn.Module):
                 h=self.local(x).flatten(2).transpose(1,2)
         a=self.anatomy(x.mean((2,3))).float()
         e=self.emb.weight
-        if self.mode=='independent':
+        if self.mode in ('independent','shared'):
             scores=torch.cat([s(h) for s in self.scorers],dim=2).transpose(1,2)
         else:
             # A common offset in the late arm preserves the same parameter count.
@@ -49,6 +49,9 @@ class RegionalModel(nn.Module):
             u=self.token(h)[:,None,:,:]+self.query(codes)[None,:,None,:]
             scores=self.score(torch.tanh(u)).squeeze(-1)
         w=scores.float().softmax(-1).expand(-1,11,-1)
+        if self.mode=='shared':
+            # Train all eleven scorers, giving each candidate the same mean attention map.
+            w=w.mean(dim=1,keepdim=True).expand_as(w)
         z=w@h
         logits=self.status(torch.cat([z,e.expand(len(x),-1,-1)],dim=-1)).squeeze(-1).float()
         return a,logits
