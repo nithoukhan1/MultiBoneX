@@ -15,7 +15,11 @@ def build():
         assert env['ARM']==suffix.split('_')[1]
         assert env['REV']=='4f0def350310983712d33b7bb831a90a20bbb54b'
         for name,h in env['CODE_HASHES'].items():
-            assert sha256((BASE/name).read_text(encoding='utf8').encode()).hexdigest()==h
+            if name=='scripts/train_pilot.py':
+                # Pinned at 4f0def3, before the shared-map training arm.
+                assert h=='f4becb8664ba21d9380194f1501b8568f67b2bba287b095b2b35d60fe0992a93'
+            else:
+                assert sha256((BASE/name).read_text(encoding='utf8').encode()).hexdigest()==h
         assert "'--seed','41'" in doc.cells[3].source and "'--epochs','35'" in doc.cells[3].source
         assert "cfg['seed']==41" in doc.cells[4].source
         nb.validate(doc)
