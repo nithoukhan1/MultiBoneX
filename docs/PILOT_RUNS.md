@@ -1,6 +1,6 @@
 # Phase 4 • Matched anatomy and ranking pilot
 
-Use the [verified baseline results](../results/baselines_seed17/README.md) as context. All five seed-17 runs passed verification. See the [pilot results and seed-41 notebooks](../results/pilot_seed17/README.md). The instructions below describe the original runs. Each starts independently from the same ImageNet initialization. All launchers pin [revision 4f0def3](https://github.com/nithoukhan1/MultiBoneX/commit/4f0def350310983712d33b7bb831a90a20bbb54b).
+Use the [verified baseline results](../results/baselines_seed17/README.md) as context. All five seed-17 runs passed verification. See the [pilot results](../results/pilot_seed17/README.md) and [completed seed-41 pair and next run](../results/replication_seed41/README.md). The instructions below describe the original runs. Each starts independently from the same ImageNet initialization. All launchers pin [revision 4f0def3](https://github.com/nithoukhan1/MultiBoneX/commit/4f0def350310983712d33b7bb831a90a20bbb54b).
 
 ## First comparison
 
