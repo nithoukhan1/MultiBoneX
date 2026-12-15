@@ -25,9 +25,9 @@ Replaying the recorded histories with patience five would have stopped both the 
 - Independent regional attention had the highest pilot score. Early conditioning with ranking trailed it by 1.37 points. The earlier 22-class attention baseline scored 0.8780 using a different batching and precision protocol. Its comparison is contextual.
 - Intervals use 3,000 valid paired resamples of the supplied image families. Each draw requires both statuses in each region. These intervals describe validation sampling variability for selected checkpoints. They omit training-seed and checkpoint-selection uncertainty. Family IDs do not establish patient independence.
 
-## Next step
+## Replication plan recorded on 15 December
 
-Run [late conditioning](../../notebooks/05a_late_seed41.ipynb) and [early conditioning](../../notebooks/05b_early_seed41.ipynb) without ranking, using training seed 41 and the same split and schedule. Use separate private Kaggle sessions with one GPU each, internet enabled, and the same MultiBoneX input. Use Save Version and Run All. Archive both executed notebooks and complete output ZIPs privately. Both launchers passed local training-only checks. The full seed-41 runs are pending.
+Run [late conditioning](../../notebooks/05a_late_seed41.ipynb) and [early conditioning](../../notebooks/05b_early_seed41.ipynb) without ranking, using training seed 41 and the same split and schedule. Use separate private Kaggle sessions with one GPU each, internet enabled, and the same MultiBoneX input. Use Save Version and Run All. Archive both executed notebooks and complete output ZIPs privately. Both launchers passed local training-only checks. Both runs were verified on 16 December. See [the two-seed comparison and next run](../replication_seed41/README.md).
 
 ## Reproduction
 
