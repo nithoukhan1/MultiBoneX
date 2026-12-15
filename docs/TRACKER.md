@@ -19,7 +19,7 @@ Updated 15 December 2026. Owner: project researcher. Record dates, immutable evi
 
 ## Experiment ledger
 
-No model training or Kaggle execution has been performed for this proposal. Add one row per attempt and link a full receipt using the schema in RUNBOOK.md.
+Eight seed-17 Kaggle runs have passed validation replay. Saved version URLs remain pending. Add one row per attempt and link a full receipt using the schema in RUNBOOK.md.
 
 | Run ID | Stage | Model / seed | Code SHA / config | Split SHA | Kaggle saved version | Verified artifacts | Outcome |
 |---|---|---|---|---|---|---|---|
