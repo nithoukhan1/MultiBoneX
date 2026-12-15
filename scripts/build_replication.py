@@ -4,7 +4,7 @@ from pathlib import Path
 from hashlib import sha256
 BASE=Path(__file__).resolve().parents[1]
 def build():
-    for suffix in ['a_late','b_early']:
+    for suffix in ['a_late','b_early','e_independent']:
         doc=nb.read(BASE/'notebooks'/('04'+suffix+'.ipynb'),as_version=4)
         env={}
         for c in doc.cells:
@@ -19,5 +19,6 @@ def build():
         assert "'--seed','41'" in doc.cells[3].source and "'--epochs','35'" in doc.cells[3].source
         assert "cfg['seed']==41" in doc.cells[4].source
         nb.validate(doc)
-        nb.write(doc,BASE/'notebooks'/('05'+suffix+'_seed41.ipynb'))
+        target='c_independent' if suffix=='e_independent' else suffix
+        nb.write(doc,BASE/'notebooks'/('05'+target+'_seed41.ipynb'))
 if __name__=='__main__':build()
