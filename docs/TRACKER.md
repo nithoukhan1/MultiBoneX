@@ -10,7 +10,7 @@ Updated 16 December 2026. Owner: project researcher. Record dates, immutable evi
 | Repository operations | Documented | [Kaggle workflow and receipt schema](RUNBOOK.md). |
 | Release and split audit | V2 verified | Fixed development split for both training seeds. |
 | Source implementation and smoke notebooks | Verified | Local training fixtures and Kaggle seed-17 validation replay completed. |
-| Development pilot | Ten verified runs | [Two-seed replication](../results/replication_seed41/README.md). Independent attention seed 41 ready. |
+| Development pilot | Eleven verified runs | [Independent attention comparison and next notebooks](../results/independent_attention/README.md). The test set remains closed. |
 | Full comparison | Conditional | Review replication before expanding. |
 | Ablations and sensitivity analyses | Planned | Region intervention, routing, capacity, encoding and duplicate analyses. |
 | Freeze and internal test | Planned | Dated freeze and locked prediction files. |
@@ -19,7 +19,7 @@ Updated 16 December 2026. Owner: project researcher. Record dates, immutable evi
 
 ## Experiment ledger
 
-Eight seed-17 and two seed-41 Kaggle runs have passed validation replay. Saved version URLs remain pending. Add one row per attempt and link a full receipt using the schema in RUNBOOK.md.
+Eight seed-17 and three seed-41 Kaggle runs have passed validation replay. Saved version URLs remain pending. Add one row per attempt and link a full receipt using the schema in RUNBOOK.md.
 
 | Run ID | Stage | Model / seed | Code SHA / config | Split SHA | Kaggle saved version | Verified artifacts | Outcome |
 |---|---|---|---|---|---|---|---|
@@ -33,9 +33,15 @@ Eight seed-17 and two seed-41 Kaggle runs have passed validation replay. Saved v
 | 04e_independent | Verified | independent / 17 | 4f0def3 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8733, best epoch / run 16 / 23 |
 | 05a_late_seed41 | Verified | late / 41 | 4f0def3 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8712, best epoch / run 24 / 31 |
 | 05b_early_seed41 | Verified | early / 41 | 4f0def3 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8669, best epoch / run 7 / 14 |
-| 05c_independent_seed41 | Ready | independent / 41 | 4f0def3 | 7bea5dfc | Pending | Local training fixture and reload passed | Awaiting Kaggle |
+| 05c_independent_seed41 | Verified | independent / 41 | 4f0def3 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8731, best epoch / run 19 / 26 |
+| 06a_shared_seed17 | Ready | shared / 17 | 2c7e7fa | 7bea5dfc | Pending | Local training fixture and reload passed | Awaiting Kaggle |
+| 06b_shared_seed41 | Ready | shared / 41 | 2c7e7fa | 7bea5dfc | Pending | Local training fixture and reload passed | Awaiting Kaggle |
+| 06c_independent_seed73 | Ready | independent / 73 | 2c7e7fa | 7bea5dfc | Pending | Local training fixture and reload passed | Awaiting Kaggle |
+| 06d_shared_seed73 | Ready | shared / 73 | 2c7e7fa | 7bea5dfc | Pending | Local training fixture and reload passed | Awaiting Kaggle |
 
 ## Decision log
+
+- 2026-12-16 — Independent attention led on both training seeds, with uncertain gains. Swapping maps cost 8.91 points on seed 41. Test a trained shared mean map using the same 11 scorers on seeds 17, 41 and 73.
 
 - 2026-12-16 — The early conditioning advantage reversed on seed 41. Two-seed mean +0.03 points. Pause expansion. Repeat independent attention and the exploratory map swaps on seed 41. Preserve the primary endpoint and sealed test set.
 
