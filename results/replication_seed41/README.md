@@ -1,6 +1,6 @@
 # Does anatomy before pooling improve status discrimination?
 
-**16 December 2026. The initial gain did not replicate.** The two-seed mean difference is +0.03 percentage points, below the +2 point development target. Pause expansion of the proposed early-conditioning and ranking architecture. Replicate the independent regional attention comparison before committing to a larger training budget.
+**16 December 2026. The initial gain did not replicate.** The two-seed mean difference is +0.03 percentage points, below the +2 point development target. Pause expansion of the proposed early-conditioning and ranking architecture. See the [completed independent attention comparison and next steps](../independent_attention/README.md).
 
 ## Matched validation comparison
 
@@ -42,9 +42,9 @@ After seeing the replication outcome, we used frozen models to test whether the 
 
 The early model retained similar discrimination after reassignment. The independent regional scorers were much more sensitive. This can reflect specialization or reliance on an unexpected input distribution when maps are swapped. It does not establish accurate lesion localization or superior unmodified performance. The independent model also has 81,152 additional parameters.
 
-## Next experiment
+## Original follow-up plan, now completed
 
-Run [independent regional attention, seed 41](../../notebooks/05c_independent_seed41.ipynb) once in a private Kaggle session. Use the same MultiBoneX version, one T4, internet enabled and Save Version with Run All. The launcher passed syntax, pinned code hash and local training-only checks. Full training remains pending. Save the executed notebook and ZIP under the launcher name. No prior checkpoints or BoneFract files are required.
+Run [independent regional attention, seed 41](../../notebooks/05c_independent_seed41.ipynb) once in a private Kaggle session. Use the same MultiBoneX version, one T4, internet enabled and Save Version with Run All. The launcher passed syntax, pinned code hash and local training-only checks. The full run passed verification on 16 December. Save the executed notebook and ZIP under the launcher name. No prior checkpoints or BoneFract files are required.
 
 Compare original validation AUROC against both matched seed-41 models first. Repeat the same ten swaps and shared-map analysis. Report both seeds even if the direction reverses. A large swap effect alone does not establish a performance gain. If the advantage repeats, prioritize a capacity-matched control and seed 73 before larger experiments. Defer the 100-epoch sensitivity study.
 
@@ -58,4 +58,4 @@ python scripts/compare_replication.py
 python scripts/check_pooling.py
 ~~~
 
-Once the independent run is available, add `--include-independent` to the audit command and rerun the pooling check. See [model metrics](models.csv), [paired effects](effects.csv), [regional estimates](regions.csv) and [intervention results](pooling.csv). The comparison script also renders replication.png locally. Individual predictions, checkpoints, ZIP files and executed notebooks remain private.
+To include the completed independent run, add `--include-independent` to the audit command and rerun the pooling check. See [model metrics](models.csv), [paired effects](effects.csv), [regional estimates](regions.csv) and [intervention results](pooling.csv). The comparison script also renders replication.png locally. Individual predictions, checkpoints, ZIP files and executed notebooks remain private.
