@@ -1,6 +1,6 @@
 # Study tracker
 
-Updated 13 December 2026. Owner: project researcher. Record dates, immutable evidence and outcomes for every change.
+Updated 15 December 2026. Owner: project researcher. Record dates, immutable evidence and outcomes for every change.
 
 | Stage | Status | Evidence or completion condition |
 |---|---|---|
@@ -8,10 +8,10 @@ Updated 13 December 2026. Owner: project researcher. Record dates, immutable evi
 | Published work and novelty screen | Completed for planning | [Review](LITERATURE.md), including HAMIL-Net and ASH-MIL. Refresh before submission. |
 | Framework and experiment design | Drafted | [Protocol](STUDY_PLAN.md). Freeze statistical settings, eligibility and hyperparameter budgets before formal experiments. |
 | Repository operations | Documented | [Kaggle workflow and receipt schema](RUNBOOK.md). |
-| Kaggle release verification and split audit | Planned | Dataset version, path/hash comparison, near-duplicate decisions, group-aware split manifest. |
-| Source implementation and smoke notebooks | Planned | Unit checks, numerical tests, tiny-batch overfit, checkpoint parity and run packaging. |
-| Three-arm development pilot | Planned | Matched B4/B5/P runs; document pilot decision. |
-| Nearest-design control and full comparison | Planned | Seven baselines including B7 plus the proposed model. Archive 24 main fits at three seeds, including every trained checkpoint locally. See the [protocol supplement](PROTOCOL_SUPPLEMENT.md). |
+| Release and split audit | V2 verified | Fixed development split for both training seeds. |
+| Source implementation and smoke notebooks | Verified | Local training fixtures and Kaggle seed-17 validation replay completed. |
+| Development pilot | Seed 17 verified | [Results and seed-41 replication](../results/pilot_seed17/README.md). |
+| Full comparison | Conditional | Review replication before expanding. |
 | Ablations and sensitivity analyses | Planned | Region intervention, routing, capacity, encoding and duplicate analyses. |
 | Freeze and internal test | Planned | Dated freeze and locked prediction files. |
 | External evaluation | Optional, no eligible cohort selected | GRAZPEDWRI-DX excluded due to reported overlap. Evaluate another cohort only after verifying independence and endpoint compatibility. |
@@ -23,9 +23,20 @@ No model training or Kaggle execution has been performed for this proposal. Add 
 
 | Run ID | Stage | Model / seed | Code SHA / config | Split SHA | Kaggle saved version | Verified artifacts | Outcome |
 |---|---|---|---|---|---|---|---|
-| PREFLIGHT-01 | Planned | Inventory | Pending | Pending | Pending | Pending | Awaiting implementation |
+| DEV-CBAM22 | Verified | 03a_cbam22 / 17 | f8e09c3 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8780, best epoch / run 7 / 14 |
+| DEV-FLAT22 | Verified | 03b_flat22 / 17 | f8e09c3 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8755, best epoch / run 22 / 29 |
+| DEV-BINARY | Verified | 03c_binary / 17 | f8e09c3 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8662, best epoch / run 24 / 31 |
+| 04a_late | Verified | late / 17 | 4f0def3 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8538, best epoch / run 11 / 18 |
+| 04b_early | Verified | early / 17 | 4f0def3 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8587, best epoch / run 12 / 19 |
+| 04c_late_rank | Verified | late_rank / 17 | 4f0def3 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8616, best epoch / run 12 / 19 |
+| 04d_early_rank | Verified | early_rank / 17 | 4f0def3 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8596, best epoch / run 18 / 25 |
+| 04e_independent | Verified | independent / 17 | 4f0def3 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8733, best epoch / run 16 / 23 |
+| 05a_late_seed41 | Ready | late / 41 | 4f0def3 | 7bea5dfc | Pending | Local training fixture passed | Awaiting Kaggle |
+| 05b_early_seed41 | Ready | early / 41 | 4f0def3 | 7bea5dfc | Pending | Local training fixture passed | Awaiting Kaggle |
 
 ## Decision log
+
+- 2026-12-15 — Keep the 35-epoch limit and patience seven for the primary replication. The test set remains closed.
 
 - 2026-12-13: Use source-derived status as primary label and native V2 resolution. Matched P versus B5 is the primary comparison. Budget estimates, seeds and thresholds are planning choices awaiting pre-run freeze.
 - 2026-12-13: Use pre-pooling anatomy conditioning as the candidate contribution. Treat single-image status classification, externally labeled wrist fracture transfer and any future localization evaluation as distinct endpoints.
