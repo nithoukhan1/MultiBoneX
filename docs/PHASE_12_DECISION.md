@@ -1,6 +1,6 @@
 # Phase 12 proposal · Which feature stage should the status classifier use?
 
-17 December 2026 · Exploratory development proposal following [Phases 09–11](../results/cross_backbone/README.md). No jobs launched. The earlier [confirmation plan](CONFIRMATION_PLAN.md) remains a draft. Resolve the candidate list and contrasts before any official test inference.
+17 December 2026 · Exploratory development proposal following [Phases 09–11](../results/cross_backbone/README.md). No jobs launched. [Four three-seed notebooks and run instructions](PHASE_12.md) are ready. The earlier [confirmation plan](CONFIRMATION_PLAN.md) remains a draft. Resolve the candidate list and contrasts before any official test inference.
 
 ## Why this experiment
 
@@ -21,7 +21,7 @@ ConvNeXt-Tiny has strong plain macro F1. Independent pooling gained 0.98 AUROC p
 
 1. Keep preprocessing, frozen data split, pretrained weights, batch plans, optimization, loss, anatomy branch, embeddings, seed set, checkpoint rule, 35-epoch cap and seven-epoch patience unchanged. Reuse earlier runs only after verifying the 14 × 14 code path reproduces its outputs and settings.
 2. Route the final spatial grid into the existing 128-dimensional status projection. Change its input channels to match the final stage. Keep the original anatomy pooling and its normalization. Keep the wide shared and independent variants parameter matched within a stage. Check initialization, gradients, normalized attention, joint probabilities, reload and run IDs with training-only examples. The final grid has 49 locations instead of 196. Stage, grid resolution and projection size change together, so we can estimate only their combined effect.
-3. Start with one ConvNeXt-Tiny pair at seed 17. Check export integrity and memory. Complete the remaining seeds and both backbones regardless of the first ranking. Technical failures require a documented repair and repeat. Archive the notebooks, original ZIPs, best checkpoints, configuration hashes, curves and prediction files as before.
+3. Launch the two ConvNeXt-Tiny notebooks first. Each checks the outputs of seed 17 before automatically continuing with seeds 41 and 73. Each fit records peak memory. Complete both backbones regardless of the first ranking. Technical failures require a documented repair and repeat. Archive the notebooks, original ZIPs, best checkpoints, configuration hashes, curves and prediction files as before.
 
 ## Analysis decided before starting
 

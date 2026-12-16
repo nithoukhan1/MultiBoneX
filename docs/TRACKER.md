@@ -12,6 +12,7 @@ Updated 17 December 2026. Owner: project researcher. Record dates, immutable evi
 | Source implementation and smoke notebooks | Verified | Local training fixtures and Kaggle seed-17 validation replay completed. |
 | Development pilot | 21 verified runs | [Phase 08 and four-model comparison](../results/wide/README.md). The official test set remains closed. |
 | Full comparison | 72 additional verified runs, 93 total | [Phases 09–11 results and individual reports](../results/cross_backbone/README.md). All 131,472 new validation predictions replayed with unchanged top classes. |
+| Phase 12 final feature grid | Four launchers ready, 0/12 full runs | [Kaggle instructions](PHASE_12.md) and [seed register](../notebooks/phase12/runs.csv). All 12 training-only GPU checks passed. |
 | Ablations and sensitivity analyses | In progress | Map reassignment, parameter-matched pooling, masked borders and validation family checks completed. |
 | Freeze and internal test | Proposed | [Review eligibility, checkpoints and decision rule](CONFIRMATION_PLAN.md) before locking the evaluator. |
 | External evaluation | Optional, no eligible cohort selected | GRAZPEDWRI-DX excluded due to reported overlap. Evaluate another cohort only after verifying independence and endpoint compatibility. |
@@ -119,6 +120,8 @@ Eleven seed-17, six seed-41 and four seed-73 Kaggle runs have passed validation 
 | 11d15_swin_t_cbam22_seed73 | Verified | Swin Transformer Tiny CBAM / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8870, best epoch / run 5 / 12 |
 
 ## Decision log
+
+- 2026-12-17 — Prepared four Phase 12 Kaggle notebooks. Each checks seed 17 and automatically trains seeds 41 and 73 separately. Code pinned to af83742. No official test scoring.
 
 - 2026-12-17 — [All 72 exports verified](../results/cross_backbone/README.md). The independent model improved mean regional AUROC by 0.84 percentage points over wide sharing and trailed plain classification by 0.92 across five backbones. [Phase 12 feature-stage experiment](PHASE_12_DECISION.md) proposed. No new training or official test evaluation.
 
