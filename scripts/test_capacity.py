@@ -10,13 +10,20 @@ def check(seed):
     ind=RegionalModel('independent',weights)
     torch.manual_seed(seed)
     shared=RegionalModel('shared',weights)
+    torch.manual_seed(seed)
+    wide=RegionalModel('wide',weights)
     assert sum(p.numel() for p in shared.parameters())==10843284
     assert all(torch.equal(v,shared.state_dict()[k]) for k,v in ind.state_dict().items())
+    assert sum(p.numel() for p in wide.parameters())==10843284
+    assert all(torch.equal(v,wide.state_dict()[k]) for k,v in ind.state_dict().items())
     features=[]
     def capture(module,inputs):
         features.append(inputs[0].detach().clone())
     ind.status.register_forward_pre_hook(capture)
     shared.status.register_forward_pre_hook(capture)
+    wide.status.register_forward_pre_hook(capture)
+    grids=[]
+    wide.local.register_forward_hook(lambda module,inputs,out: grids.append(out.detach()))
     x=torch.rand(3,3,224,224)
     with torch.no_grad():
         ind.eval()(x)
@@ -26,7 +33,20 @@ def check(seed):
     assert torch.equal(features[0][:,:,128:],features[1][:,:,128:])
     t[:,0].sum().backward()
     assert all(s[0].weight.grad.norm()>0 for s in shared.scorers)
-    print(seed,'same initialization, averaged pooling, intact embeddings and gradients OK')
+    _,t=wide.eval()(x)
+    # Independent direct computation with one 704-unit hidden layer.
+    with torch.no_grad():
+        grid=grids[0].flatten(2).transpose(1,2)
+        weights1=torch.cat([s[0].weight for s in wide.scorers])
+        bias1=torch.cat([s[0].bias for s in wide.scorers])
+        weights2=torch.cat([s[2].weight for s in wide.scorers],dim=1)/(11**0.5)
+        score=torch.tanh(grid@weights1.T+bias1)@weights2.T
+        pooled=(score.transpose(1,2).softmax(-1)@grid).expand(-1,11,-1)
+        torch.testing.assert_close(pooled,features[2][:,:,:128],rtol=1e-5,atol=1e-6)
+        assert torch.equal(features[0][:,:,128:],features[2][:,:,128:])
+    t[:,0].sum().backward()
+    assert all(s[0].weight.grad.norm()>0 for s in wide.scorers)
+    print(seed,'same initialization, mean map, wide scorer, intact embeddings and gradients OK')
 
 if __name__=='__main__':
     torch.set_num_threads(3)
