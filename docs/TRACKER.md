@@ -48,6 +48,8 @@ Eleven seed-17, six seed-41 and four seed-73 Kaggle runs have passed validation 
 
 ## Decision log
 
+- 2026-12-16 — [Split audit and proposed next experiments](../results/split_policy/README.md) traced 875 unprefixed exclusions to 538 direct and 337 indirect similarity links. Consider separate full-release refits after model selection. No new training or test scoring. The confirmation draft remains open.
+
 - 2026-12-16 — Independent regional attention exceeded wide sharing by 1.68 points (paired 95% validation interval +0.51 to +2.96). The two shared controls support further study. The CBAM advantage remains inconclusive. Stop pilot training and review the proposed confirmation plan before accessing the holdout.
 
 - 2026-12-16 — Independent attention minus matched CBAM averaged +0.20 points (95% validation interval −1.26 to +1.77). No clear overall winner. Limit the claim to the averaged-map comparison and check a wide shared scorer. Keep the test set sealed.
