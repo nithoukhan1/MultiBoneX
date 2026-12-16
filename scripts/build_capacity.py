@@ -9,6 +9,8 @@ JOBS=[('06a','shared',17),('06b','shared',41),('06c','independent',73),('06d','s
 def build():
     hashes={f'scripts/{f}.py':sha256((BASE/'scripts'/f'{f}.py').read_text(encoding='utf8').encode()).hexdigest()
             for f in ('release_checks','v2_split','train_baseline','train_pilot')}
+    # Keep phase 06 pinned to its original trainer when newer arms are added.
+    hashes['scripts/train_pilot.py']='894479b97221d0e346365778bd4db982205b2341ff3262dd3e824367444c2793'
     for label,arm,seed in JOBS:
         doc=nb.read(BASE/'notebooks/05c_independent_seed41.ipynb',as_version=4)
         name=f'{label}_{arm}_seed{seed}'
