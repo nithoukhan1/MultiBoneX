@@ -7,6 +7,7 @@ REV='94b806a133c855c65a1f6a3564d5c28a1c781015'
 JOBS=[('07a',17),('07b',41),('07c',73)]
 
 def build():
+    resolver=(BASE/'scripts/kaggle_v2.py').read_text(encoding='utf8').rstrip()
     hashes={f'scripts/{f}.py':sha256((BASE/'scripts'/f'{f}.py').read_text(encoding='utf8').encode()).hexdigest()
             for f in ('release_checks','v2_split','train_baseline','train_pilot')}
     for label,seed in JOBS:
@@ -17,7 +18,11 @@ def build():
 Training seed {seed}. Match the split, batch plan, full precision and stopping rule of the independent attention runs. This uses the same 22-way model as 03a with cross-entropy. The architecture and parameter count differ from the regional model.
 
 Attach the same MultiBoneX version as phase 06. Use one GPU, internet enabled and a fresh private Kaggle session. Leave MANIFEST and RESUME unset for a new run. Save Version and Run All. Keep the complete private ZIP and executed notebook under the name {name}. No earlier checkpoint or BoneFract input is needed. The official test set stays closed."""
-        doc.cells[1].source=f"ARM = 'cbam22'\nREV = {REV!r}\nMANIFEST = None\nRESUME = None\nCODE_HASHES = {hashes!r}"
+        doc.cells[0].source+="\n\nInput discovery runs before cloning. Attach nithoukhan1/multibonex using Add Input. Leave ROOT_OVERRIDE unset unless multiple V2 copies are listed. The trainer verifies the original split and development image hashes."
+        doc.cells[1].source=f"ARM = 'cbam22'\nREV = {REV!r}\nMANIFEST = None\nRESUME = None\nROOT_OVERRIDE = None\nCODE_HASHES = {hashes!r}"
+        setup=doc.cells[2].source
+        doc.cells[2].source=(setup[:setup.index("ROOT=Path(")] + resolver +
+            "\n\nROOT=find_v2(manifest=MANIFEST, root=globals().get('ROOT_OVERRIDE'))\n" + setup[setup.index("WORK=Path("):])
         for i,c in enumerate(doc.cells):
             c.id=f'{label}-cbam22-{i}'
             if c.cell_type=='code':
@@ -33,5 +38,7 @@ print('Epoch one batch schedule'""")
         assert '11025056' in doc.cells[4].source and 'joint_cross_entropy' in doc.cells[4].source
         nb.validate(doc)
         nb.write(doc,BASE/'notebooks'/(name+'.ipynb'))
+        if seed==41:
+            (BASE/'notebooks/07b_setup_cell.txt').write_text(doc.cells[2].source,encoding='utf8')
         print(name)
 if __name__=='__main__':build()
