@@ -26,14 +26,13 @@ def build_flat(arm,weights):
         model.features.append(torchvision.ops.SqueezeExcitation(1536,96))
     return model
 
-class RegionalModel(nn.Module):
-    def __init__(self,arm,weights):
+class RegionalHead(nn.Module):
+    def __init__(self,arm,local_channels,global_channels,encoder=None):
         super().__init__()
-        base=efficientnet_b3(weights=None)
-        base.load_state_dict(torch.load(weights,map_location='cpu',weights_only=True))
-        self.encoder=base.features
-        self.anatomy=nn.Linear(1536,11)
-        self.local=nn.Conv2d(136,128,1)
+        if encoder is not None:
+            self.encoder=encoder
+        self.anatomy=nn.Linear(global_channels,11)
+        self.local=nn.Conv2d(local_channels,128,1)
         self.emb=nn.Embedding(11,32)
         self.status=nn.Sequential(nn.Linear(160,128),nn.SiLU(),nn.Linear(128,1))
         self.mode=arm.split('_')[0]
@@ -44,17 +43,13 @@ class RegionalModel(nn.Module):
             self.query=nn.Linear(32,64,bias=False)
             self.score=nn.Linear(64,1,bias=False)
 
-    def forward(self,x):
-        for i,layer in enumerate(self.encoder):
-            x=layer(x)
-            if i==5:
-                h=self.local(x).flatten(2).transpose(1,2)
-        a=self.anatomy(x.mean((2,3))).float()
+    def classify(self,h,global_features):
+        a=self.anatomy(global_features).float()
         e=self.emb.weight
         if self.mode=='uniform':
             # Same intermediate grid and classifier as independent attention.
             z=h.mean(1,keepdim=True).expand(-1,11,-1)
-            return a,self.status(torch.cat([z,e.expand(len(x),-1,-1)],dim=-1)).squeeze(-1).float()
+            return a,self.status(torch.cat([z,e.expand(len(h),-1,-1)],dim=-1)).squeeze(-1).float()
         if self.mode in ('independent','shared','wide'):
             scores=torch.cat([s(h) for s in self.scorers],dim=2).transpose(1,2)
             if self.mode=='wide':
@@ -71,8 +66,21 @@ class RegionalModel(nn.Module):
             # Train all eleven scorers, giving each candidate the same mean attention map.
             w=w.mean(dim=1,keepdim=True).expand_as(w)
         z=w@h
-        logits=self.status(torch.cat([z,e.expand(len(x),-1,-1)],dim=-1)).squeeze(-1).float()
+        logits=self.status(torch.cat([z,e.expand(len(h),-1,-1)],dim=-1)).squeeze(-1).float()
         return a,logits
+
+class RegionalModel(RegionalHead):
+    def __init__(self,arm,weights):
+        base=efficientnet_b3(weights=None)
+        base.load_state_dict(torch.load(weights,map_location='cpu',weights_only=True))
+        super().__init__(arm,136,1536,base.features)
+
+    def forward(self,x):
+        for i,layer in enumerate(self.encoder):
+            x=layer(x)
+            if i==5:
+                h=self.local(x).flatten(2).transpose(1,2)
+        return self.classify(h,x.mean((2,3)))
 
 def pair_schedule(rows,batch,seed):
     """Negative, positive pairs at batch start, then singles. No repetition or discarded images."""
@@ -159,16 +167,26 @@ def train(a):
     data=Images(root,tr,True)
     valid=Images(root,va,False)
     val_loader=DataLoader(valid,batch_size=a.batch,shuffle=False,num_workers=0,pin_memory=True)
-    weights=Path(a.weights) if a.weights else Path(torch.hub.get_dir())/'checkpoints'/Path(EfficientNet_B3_Weights.IMAGENET1K_V1.url).name
-    if not weights.exists() and not a.weights:
-        weights.parent.mkdir(exist_ok=True,parents=True)
-        torch.hub.download_url_to_file(EfficientNet_B3_Weights.IMAGENET1K_V1.url,str(weights),hash_prefix='b3899882')
-    wsha=digest(weights.read_bytes())
-    require(wsha=='b3899882250c22946d0229d266049fcd133c169233530b36b9ffa7983988362f','ImageNet B3 weight integrity failure')
+    backbone=getattr(a,'backbone',None)
+    if backbone:
+        from cross_backbone import build_cross, locate_weights, SPECS
+        weights=locate_weights(backbone,a.weights)
+        wsha=SPECS[backbone].sha
+    else:
+        weights=Path(a.weights) if a.weights else Path(torch.hub.get_dir())/'checkpoints'/Path(EfficientNet_B3_Weights.IMAGENET1K_V1.url).name
+        if not weights.exists() and not a.weights:
+            weights.parent.mkdir(exist_ok=True,parents=True)
+            torch.hub.download_url_to_file(EfficientNet_B3_Weights.IMAGENET1K_V1.url,str(weights),hash_prefix='b3899882')
+        wsha=digest(weights.read_bytes())
+        require(wsha=='b3899882250c22946d0229d266049fcd133c169233530b36b9ffa7983988362f','ImageNet B3 weight integrity failure')
     rank_weight=0.10 if a.arm.endswith('_rank') else 0.0
     flat=a.arm in FLAT_ARMS
     binary=a.arm=='binary'
-    if flat:
+    if backbone:
+        model=build_cross(backbone,a.arm,weights,RegionalHead).to(device)
+        from train_baseline import predict as flat_predict
+        infer=flat_predict if flat else predict
+    elif flat:
         from train_baseline import predict as infer
         model=build_flat(a.arm,weights).to(device)
     else:
@@ -181,6 +199,9 @@ def train(a):
              python=platform.python_version(),class_order=['negative','positive'] if binary else LABELS,
              joint_target_order=LABELS,quick=a.quick,train_size=len(tr),validation_size=0 if a.quick else len(va),
              test_size=0,parameters=sum(p.numel() for p in model.parameters()))
+    if backbone:
+        cfg.update(backbone=backbone,pretraining='IMAGENET1K_V1',
+                   local_channels=SPECS[backbone].local,global_channels=SPECS[backbone].final)
     save_json(out/'config.json',cfg)
     optimizer=torch.optim.AdamW(model.parameters(),lr=cfg['lr'],weight_decay=cfg['weight_decay'])
     scheduler=torch.optim.lr_scheduler.CosineAnnealingLR(optimizer,a.epochs)
@@ -283,6 +304,7 @@ if __name__=='__main__':
     p.add_argument('--manifest')
     p.add_argument('--out',required=True)
     p.add_argument('--arm',required=True,choices=ARMS)
+    p.add_argument('--backbone',choices=['densenet121','resnet50','convnext_tiny','swin_t'])
     p.add_argument('--seed',type=int,default=17)
     p.add_argument('--epochs',type=int,default=35)
     p.add_argument('--batch',type=int,default=32)
