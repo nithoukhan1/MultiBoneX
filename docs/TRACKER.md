@@ -11,7 +11,7 @@ Updated 16 December 2026. Owner: project researcher. Record dates, immutable evi
 | Release and split audit | V2 verified | Fixed development split for all three training seeds. |
 | Source implementation and smoke notebooks | Verified | Local training fixtures and Kaggle seed-17 validation replay completed. |
 | Development pilot | 21 verified runs | [Phase 08 and four-model comparison](../results/wide/README.md). The official test set remains closed. |
-| Full comparison | Development complete | Three seeds for each of four candidate models. Pause additional training. |
+| Full comparison | Phases 10 and 11 prepared | [Phase 09](PHASE_09.md) exports pending verification. [Next 68 launchers and order](PHASE_10_11.md) ready. No new full runs started. |
 | Ablations and sensitivity analyses | In progress | Map reassignment, parameter-matched pooling, masked borders and validation family checks completed. |
 | Freeze and internal test | Proposed | [Review eligibility, checkpoints and decision rule](CONFIRMATION_PLAN.md) before locking the evaluator. |
 | External evaluation | Optional, no eligible cohort selected | GRAZPEDWRI-DX excluded due to reported overlap. Evaluate another cohort only after verifying independence and endpoint compatibility. |
@@ -45,8 +45,14 @@ Eleven seed-17, six seed-41 and four seed-73 Kaggle runs have passed validation 
 | 08a_wide_seed17 | Verified | Wide shared attention / 17 | 795ee45 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8592, best epoch / run 10 / 17 |
 | 08b_wide_seed41 | Verified | Wide shared attention / 41 | 795ee45 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8561, best epoch / run 15 / 22 |
 | 08c_wide_seed73 | Verified | Wide shared attention / 73 | 795ee45 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8604, best epoch / run 22 / 29 |
+| 09a_flat22_seed17 | Ready | Plain 22 classes / 17 | 75e944e | 7bea5dfc | Pending | Training-only GPU checks and reload passed | Awaiting Kaggle |
+| 09b_se22_seed17 | Ready | Added Squeeze-and-Excitation / 17 | 75e944e | 7bea5dfc | Pending | Training-only GPU checks and reload passed | Awaiting Kaggle |
+| 09c_binary_seed17 | Ready | Direct binary / 17 | 75e944e | 7bea5dfc | Pending | Training-only GPU checks and reload passed | Awaiting Kaggle |
+| 09d_uniform_seed17 | Ready | Hierarchical uniform pooling / 17 | 75e944e | 7bea5dfc | Pending | Training-only GPU checks and reload passed | Awaiting Kaggle |
 
 ## Decision log
+
+- 2026-12-16 — Prepared eight matched EfficientNet-B3 repeats and sixty cross-backbone launchers. Review returned Phase 09 jobs before launching. [Phase 10 run list](../notebooks/phase10/runs.csv) and [Phase 11 run list](../notebooks/phase11/runs.csv) record the pinned source, parameters, seed and export names.
 
 - 2026-12-16 — [Split audit and proposed next experiments](../results/split_policy/README.md) traced 875 unprefixed exclusions to 538 direct and 337 indirect similarity links. Consider separate full-release refits after model selection. No new training or test scoring. The confirmation draft remains open.
 

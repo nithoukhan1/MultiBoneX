@@ -16,12 +16,29 @@ def digest(file):
     return hashlib.sha256(file.read_bytes()).hexdigest()
 def code(p):
     return [''.join(c['source']).strip() for c in json.loads(p.read_bytes())['cells'] if c['cell_type']=='code']
-def archive(name,va,seed=17,revision=REV):
-    arm=name.split('_',1)[1].removesuffix(f'_seed{seed}')
+def select_runs(ids):
+    records={}
+    for phase in ('10','11'):
+        with (BASE/'notebooks'/('phase'+phase)/'runs.csv').open(encoding='utf8') as f:
+            for row in csv.DictReader(f):
+                records[row['id']]=row
+    if len(ids)!=len(set(ids)) or set(ids)-records.keys():
+        raise ValueError('Use distinct IDs from runs.csv, e.g. 10a 10d or 11a01 11a02.')
+    return [records[k] for k in ids]
+
+def archive(name,va,seed=17,revision=REV,run=None):
+    arm=run['method'] if run else name.split('_',1)[1].removesuffix(f'_seed{seed}')
     dest=BASE/'artifacts'/f'pilot_seed{seed}'/name
     dest.mkdir(parents=True,exist_ok=True)
     ip=BASE/'output'/(name+'.ipynb')
-    expected=code(BASE/'notebooks'/ip.name)
+    launcher=BASE/run['notebook'] if run else BASE/'notebooks'/ip.name
+    if run:
+        assert hashlib.sha256(launcher.read_text(encoding='utf8').encode()).hexdigest()==run['source_sha256']
+        if (dest/'audit.json').exists():
+            prior=json.loads((dest/'audit.json').read_text())
+            if prior['input_zip_sha256']!=digest(ip.with_suffix('.zip')) or prior['executed_sha256']!=digest(ip):
+                raise FileExistsError('Different export already archived for '+name)
+    expected=code(launcher)
     returned=code(ip)
     setup='current'
     if name.startswith('07') and returned!=expected:
@@ -37,7 +54,7 @@ def archive(name,va,seed=17,revision=REV):
     archive=ip.with_suffix('.zip')
     with zipfile.ZipFile(archive) as z:
         assert z.testzip() is None
-        prefix=f'{arm}-seed{seed}/'
+        prefix=run['archive_prefix']+'/' if run else f'{arm}-seed{seed}/'
         sums=json.loads(z.read(prefix+'checksums.json'))
         assert set(sums)=={'best.pt','last.pt','metrics.json','config.json','validation_predictions.csv','history.json'}
         for fn in [*sums,'checksums.json']:
@@ -49,7 +66,14 @@ def archive(name,va,seed=17,revision=REV):
     assert (cfg['arm'],cfg['seed'],cfg['test_size'],cfg['validation_size'],cfg['train_size'],cfg['quick'])==(arm,seed,0,1826,7306,False)
     assert cfg['class_order']==(['negative','positive'] if arm=='binary' else list(LABELS))
     assert cfg['joint_target_order']==list(LABELS) and cfg['lr']==cfg['weight_decay']==.0001
-    assert cfg['weights_sha256']==digest(BASE/'artifacts/efficientnet_b3_rwightman-b3899882.pth')
+    if run:
+        assert cfg.get('backbone','efficientnet_b3')==run['backbone']
+        assert cfg['parameters']==int(run['parameters'])
+    if run and run['phase']=='11':
+        from cross_backbone import SPECS
+        assert cfg['weights_sha256']==SPECS[run['backbone']].sha
+    else:
+        assert cfg['weights_sha256']==digest(BASE/'artifacts/efficientnet_b3_rwightman-b3899882.pth')
     assert report['kind']=='validation_only' and report['arm']==arm
     assert cfg['commit']==revision and cfg['split_sha256']==SPLIT==report['split_sha256']
     assert report['best_reload_passed'] and report['best_epoch']==max(history,key=lambda x:x['macro_region_auroc'])['epoch']
@@ -68,14 +92,17 @@ def archive(name,va,seed=17,revision=REV):
     print(name,'checksums, split identity, metrics passed',flush=True)
     return dest,arm,probs,report,receipt
 
-def main(seed=17,include_independent=False,capacity=False,cbam=False,wide=False,group_a=False):
+def main(seed=17,include_independent=False,capacity=False,cbam=False,wide=False,group_a=False,runs=None):
     torch.set_num_threads(3)
     root=BASE.parent/'MultiBoneX_V2/dataset'
     tr,va=split_rows(root)
     names=JOBS if seed==17 else [f'05a_late_seed{seed}',f'05b_early_seed{seed}']
     if seed==41 and include_independent:
         names.append('05c_independent_seed41')
-    if group_a:
+    if runs:
+        selected=select_runs(runs)
+        jobs=[archive(r['stem'],va,int(r['seed']),r['revision'],r) for r in selected]
+    elif group_a:
         from build_group_a import JOBS as extra, REV as revision, PARAMS
         jobs=[archive(f'{label}_{arm}_seed{s}',va,s,revision) for label,arm,s in extra]
     elif wide:
@@ -93,8 +120,10 @@ def main(seed=17,include_independent=False,capacity=False,cbam=False,wide=False,
     for dest,arm,probs,report,receipt in jobs:
         cfg=json.loads((dest/'config.json').read_text())
         seed=cfg['seed']
-        if capacity or cbam or wide or group_a:
-            if group_a:
+        if capacity or cbam or wide or group_a or runs:
+            if runs:
+                assert seed in (17,41,73)
+            elif group_a:
                 assert cfg['parameters']==PARAMS[arm] and seed==17
             elif wide:
                 assert cfg['parameters']==10843284 and cfg['arm']=='wide'
@@ -110,12 +139,12 @@ def main(seed=17,include_independent=False,capacity=False,cbam=False,wide=False,
         assert cfg['ranking_weight']==(.1 if arm.endswith('_rank') else 0)
         assert report['epochs_run']==min(35,report['best_epoch']+7)
         for i,ep in enumerate(json.loads((dest/'history.json').read_text()),1):
-            if wide or (group_a and arm=='uniform'):
+            if wide or ((group_a or runs) and arm in ('uniform','independent','wide')):
                 parts=ep['component_losses']
                 np.testing.assert_allclose(parts['anatomy']+parts['status'],ep['train_loss'],rtol=1e-5)
-            if group_a and arm=='binary':
+            if (group_a or runs) and arm=='binary':
                 np.testing.assert_allclose(ep['component_losses']['binary_cross_entropy_2logits'],ep['train_loss'],rtol=1e-5)
-            if cbam or (group_a and arm in ('flat22','se22')):
+            if cbam or ((group_a or runs) and arm in ('flat22','se22','cbam22')):
                 np.testing.assert_allclose(ep['component_losses']['joint_cross_entropy'],ep['train_loss'],rtol=1e-5)
             if (seed,i) not in plans:
                 plan,cnt=pair_schedule(tr,32,i+seed)
@@ -128,12 +157,22 @@ def main(seed=17,include_independent=False,capacity=False,cbam=False,wide=False,
     for dest,arm,probs,report,receipt in jobs:
         ck=torch.load(dest/'best.pt',map_location='cpu',weights_only=True)
         assert ck['epoch']==report['best_epoch'] and ck['config']==json.loads((dest/'config.json').read_text())
-        if cbam or (group_a and arm!='uniform'):
+        config=ck['config']
+        if 'backbone' in config:
+            from cross_backbone import SPECS, build_cross, locate_weights
+            from train_pilot import RegionalHead
+            from train_baseline import predict as flat_predict
+            net=config['backbone']
+            weights=locate_weights(net,BASE/'artifacts'/SPECS[net].filename)
+            model=build_cross(net,arm,weights,RegionalHead)
+            infer=predict if model.regional else flat_predict
+        elif cbam or ((group_a or runs) and arm!='uniform'):
             from train_pilot import build_flat as build
             from train_baseline import predict as infer
+            model=build(arm,BASE/'artifacts/efficientnet_b3_rwightman-b3899882.pth')
         else:
-            build,infer=network,predict
-        model=build(arm,BASE/'artifacts/efficientnet_b3_rwightman-b3899882.pth')
+            infer=predict
+            model=network(arm,BASE/'artifacts/efficientnet_b3_rwightman-b3899882.pth')
         model.load_state_dict(ck['model'])
         replay=infer(model.to('cuda'),loader,'cuda')
         diff=np.abs(probs-replay)
@@ -154,5 +193,6 @@ if __name__=='__main__':
     phase.add_argument('--cbam',action='store_true',help='Audit the three matched phase 07 CBAM jobs')
     phase.add_argument('--wide',action='store_true',help='Audit the three phase 08 wide scorer jobs')
     phase.add_argument('--group-a',action='store_true',help='Audit all four phase 09 seed-17 baselines')
+    phase.add_argument('--runs',nargs='+',help='Phase 10 or 11 IDs, e.g. --runs 10a 10d')
     args=parser.parse_args()
-    main(args.seed,args.include_independent,args.capacity,args.cbam,args.wide,args.group_a)
+    main(args.seed,args.include_independent,args.capacity,args.cbam,args.wide,args.group_a,args.runs)
