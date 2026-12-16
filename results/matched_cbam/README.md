@@ -59,7 +59,7 @@ Compare independent minus wide shared attention over all 11 regions with the sam
 - [08b wide shared scorer, seed 41](../../notebooks/08b_wide_seed41.ipynb)
 - [08c wide shared scorer, seed 73](../../notebooks/08c_wide_seed73.ipynb)
 
-The jobs are independent. Use separate private notebooks with the same MultiBoneX input, internet and one GPU. Use Save Version and Run All, saving each complete ZIP and executed notebook under the launcher stem. Each launcher includes automatic V2 input discovery and pins [revision 795ee45](https://github.com/nithoukhan1/MultiBoneX/commit/795ee459f2b64f106cf9190cadbbd420ae493bf3). Local training-only checks verified equal initialization, equivalence to one wide layer, gradients, one epoch and reload for all seeds. Full runs are pending.
+The jobs are independent. Use separate private notebooks with the same MultiBoneX input, internet and one GPU. Use Save Version and Run All, saving each complete ZIP and executed notebook under the launcher stem. Each launcher includes automatic V2 input discovery and pins [revision 795ee45](https://github.com/nithoukhan1/MultiBoneX/commit/795ee459f2b64f106cf9190cadbbd420ae493bf3). Local training-only checks verified equal initialization, equivalence to one wide layer, gradients, one epoch and reload for all seeds. All three runs have since been verified. See the [phase 08 comparison](../wide/README.md).
 
 ## Reproduce
 
