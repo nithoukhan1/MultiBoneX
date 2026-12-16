@@ -10,6 +10,8 @@ def build():
     resolver=(BASE/'scripts/kaggle_v2.py').read_text(encoding='utf8').rstrip()
     hashes={f'scripts/{f}.py':sha256((BASE/'scripts'/f'{f}.py').read_text(encoding='utf8').encode()).hexdigest()
             for f in ('release_checks','v2_split','train_baseline','train_pilot')}
+    # Keep the phase 07 training commit reproducible as subsequent arms are added.
+    hashes['scripts/train_pilot.py']='49ff0b48c9177801e5123da1a70df5d7e0cf29fd78065e0cbfe252cc086e6c4d'
     for label,seed in JOBS:
         name=f'{label}_cbam22_seed{seed}'
         doc=nb.read(BASE/'notebooks/06a_shared_seed17.ipynb',as_version=4)
