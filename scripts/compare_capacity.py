@@ -1,4 +1,4 @@
-"""Phase 06 or 07. Fixed cross-seed contrasts on the common validation split."""
+"""Phases 06 to 08. Fixed cross-seed contrasts on the common validation split."""
 import csv,json
 import numpy as np
 from compare_baselines import BASE,read_rows,bootstrap,roc_auc_score,plt
@@ -8,6 +8,8 @@ JOBS=[(17,'06a_shared_seed17'),(17,'04e_independent'),(41,'06b_shared_seed41'),
       (41,'05c_independent_seed41'),(73,'06d_shared_seed73'),(73,'06c_independent_seed73')]
 CBAM_JOBS=[(17,'07a_cbam22_seed17'),(17,'04e_independent'),(41,'07b_cbam22_seed41'),
            (41,'05c_independent_seed41'),(73,'07c_cbam22_seed73'),(73,'06c_independent_seed73')]
+WIDE_JOBS=[(17,'08a_wide_seed17'),(17,'04e_independent'),(41,'08b_wide_seed41'),
+           (41,'05c_independent_seed41'),(73,'08c_wide_seed73'),(73,'06c_independent_seed73')]
 
 def write(out,name,rows):
     with (out/name).open('w',newline='') as f:
@@ -15,14 +17,16 @@ def write(out,name,rows):
         w.writeheader()
         w.writerows(rows)
 
-def plot(effects,regions,out,cbam):
+def plot(effects,regions,out,control):
     ink='#163449'
     teal='#0C776F'
     rust='#AB4917'
     fig,(a,b)=plt.subplots(1,2,figsize=(11.8,5.7),gridspec_kw={'width_ratios':[1,1.12]})
     fig.subplots_adjust(left=.1,right=.945,top=.72,bottom=.19,wspace=.58)
-    title='Regional attention and CBAM gave similar average scores' if cbam else 'Independent attention led the shared map on all three seeds'
-    comparator='CBAM' if cbam else 'shared'
+    title={'wide':'Independent regional attention versus one wide shared scorer',
+           'cbam22':'Regional attention and CBAM gave similar average scores',
+           'shared':'Independent attention led the shared map on all three seeds'}[control]
+    comparator={'wide':'wide shared','cbam22':'CBAM','shared':'shared'}[control]
     fig.text(.04,.90,title,fontsize=17,color=ink,weight='bold')
     fig.text(.04,.83,f'MultiBoneX V2 validation    /    Independent minus {comparator} AUROC, percentage points    /    1,826 images',fontsize=11,color=ink)
     for ax in (a,b):
@@ -48,7 +52,7 @@ def plot(effects,regions,out,cbam):
         b.plot([0,x],[i,i],color=c,lw=3)
         b.scatter(x,i,s=32,c=c,zorder=3)
         b.text(x+.16 if x>=0 else x-.16,i,f'{x:+.2f}',va='center',ha='left' if x>=0 else 'right',color=c,fontsize=9)
-    b.set_xlim(min(-1.5,min(r['mean_pp'] for r in regions)-1.3),max(r['mean_pp'] for r in regions)+1.1)
+    b.set_xlim(min(-1.5,min(r['mean_pp'] for r in regions)-1.3),max(r['mean_pp'] for r in regions)+1.5)
     b.invert_yaxis()
     fig.text(.04,.06,'Paired bootstrap over image families on one split. Intervals exclude retraining and checkpoint selection. Regional results are exploratory.',fontsize=9,color=ink)
     fig.savefig(out/'comparison.png',dpi=145)
@@ -81,16 +85,16 @@ def joint_check(y,groups,winners,models,save):
     save('joint_intervals.csv',[dict(metric=k,mean_pp=100*(values[1::2,i]-values[::2,i]).mean(),
         lo95_pp=limits[0,i],hi95_pp=limits[1,i]) for i,k in enumerate(keys)])
 
-def main(cbam=False):
-    out=BASE/'results'/'matched_cbam' if cbam else OUT
+def main(cbam=False,wide=False):
+    out=BASE/'results'/'wide' if wide else (BASE/'results'/'matched_cbam' if cbam else OUT)
     out.mkdir(parents=True,exist_ok=True)
-    control='cbam22' if cbam else 'shared'
+    control='wide' if wide else ('cbam22' if cbam else 'shared')
     def save(name,rows):
-        if cbam:
-            rows=[{('cbam22' if k=='shared' else k):v for k,v in row.items()} for row in rows]
+        if control!='shared':
+            rows=[{(control if k=='shared' else k):v for k,v in row.items()} for row in rows]
         write(out,name,rows)
     scores,models,winners=[],[],[]
-    for k,(seed,job) in enumerate(CBAM_JOBS if cbam else JOBS):
+    for k,(seed,job) in enumerate({'wide':WIDE_JOBS,'cbam22':CBAM_JOBS,'shared':JOBS}[control]):
         d=BASE/'artifacts'/f'pilot_seed{seed}'/job
         cfg,m,a,h=[json.loads((d/(f+'.json')).read_text()) for f in ('config','metrics','audit','history')]
         rows=read_rows(d/'validation_predictions.csv')
@@ -155,9 +159,12 @@ def main(cbam=False):
         v=np.array([row[key] for row in models]).reshape(3,2)
         summary.append(dict(metric=key,shared=v[:,0].mean(),independent=v[:,1].mean(),difference=(v[:,1]-v[:,0]).mean()))
     save('secondary.csv',summary)
-    plot(effects,regions,out,cbam)
+    plot(effects,regions,out,control)
 if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser()
-    parser.add_argument('--cbam',action='store_true',help='Compare independent attention to matched CBAM')
-    main(parser.parse_args().cbam)
+    arm=parser.add_mutually_exclusive_group()
+    arm.add_argument('--cbam',action='store_true',help='Compare independent attention to matched CBAM')
+    arm.add_argument('--wide',action='store_true',help='Compare independent attention to the wide shared scorer')
+    args=parser.parse_args()
+    main(args.cbam,args.wide)
