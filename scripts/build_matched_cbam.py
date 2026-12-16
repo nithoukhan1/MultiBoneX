@@ -1,0 +1,37 @@
+"""Re-run the earlier CBAM 22-class network under the paired float32 pilot protocol."""
+from hashlib import sha256
+from pathlib import Path
+import nbformat as nb
+BASE=Path(__file__).resolve().parents[1]
+REV='94b806a133c855c65a1f6a3564d5c28a1c781015'
+JOBS=[('07a',17),('07b',41),('07c',73)]
+
+def build():
+    hashes={f'scripts/{f}.py':sha256((BASE/'scripts'/f'{f}.py').read_text(encoding='utf8').encode()).hexdigest()
+            for f in ('release_checks','v2_split','train_baseline','train_pilot')}
+    for label,seed in JOBS:
+        name=f'{label}_cbam22_seed{seed}'
+        doc=nb.read(BASE/'notebooks/06a_shared_seed17.ipynb',as_version=4)
+        doc.cells[0].source=f"""# {label} | EfficientNet-B3 with CBAM and a 22-class head
+
+Training seed {seed}. Match the split, batch plan, full precision and stopping rule of the independent attention runs. This uses the same 22-way model as 03a with cross-entropy. The architecture and parameter count differ from the regional model.
+
+Attach the same MultiBoneX version as phase 06. Use one GPU, internet enabled and a fresh private Kaggle session. Leave MANIFEST and RESUME unset for a new run. Save Version and Run All. Keep the complete private ZIP and executed notebook under the name {name}. No earlier checkpoint or BoneFract input is needed. The official test set stays closed."""
+        doc.cells[1].source=f"ARM = 'cbam22'\nREV = {REV!r}\nMANIFEST = None\nRESUME = None\nCODE_HASHES = {hashes!r}"
+        for i,c in enumerate(doc.cells):
+            c.id=f'{label}-cbam22-{i}'
+            if c.cell_type=='code':
+                c.source=(c.source.replace('-seed17',f'-seed{seed}').replace("'--seed','17'",f"'--seed','{seed}'")
+                          .replace("cfg['seed']==17",f"cfg['seed']=={seed}").replace('10843284','11025056'))
+                if i==4:
+                    c.source=c.source.replace("print('Epoch one batch schedule'", """assert all('joint_cross_entropy' in ep['component_losses'] for ep in logs)
+assert summary['epochs_run']==min(35,summary['best_epoch']+7)
+print('Epoch one batch schedule'""")
+                compile(c.source,name,'exec')
+        assert f"'--seed','{seed}'" in doc.cells[3].source and f"cfg['seed']=={seed}" in doc.cells[4].source
+        assert f"'-seed{seed}'" in doc.cells[2].source and f"'-seed{seed}.log'" in doc.cells[3].source
+        assert '11025056' in doc.cells[4].source and 'joint_cross_entropy' in doc.cells[4].source
+        nb.validate(doc)
+        nb.write(doc,BASE/'notebooks'/(name+'.ipynb'))
+        print(name)
+if __name__=='__main__':build()
