@@ -13,7 +13,18 @@ import torchvision, platform
 from train_baseline import (SPLIT,REGIONS,LABELS,Images,split_rows,metrics,atomic_save,
                             save_json,digest,require)
 
-ARMS=('late','early','late_rank','early_rank','independent','shared','cbam22','wide')
+FLAT_ARMS=('cbam22','flat22','se22','binary')
+ARMS=('late','early','late_rank','early_rank','independent','shared','wide','uniform')+FLAT_ARMS
+
+def build_flat(arm,weights):
+    from train_baseline import network
+    if arm not in FLAT_ARMS:
+        raise ValueError(arm)
+    model=network('flat22' if arm=='se22' else arm,weights)
+    if arm=='se22':
+        # Extra terminal channel gate, in addition to B3's internal SE blocks.
+        model.features.append(torchvision.ops.SqueezeExcitation(1536,96))
+    return model
 
 class RegionalModel(nn.Module):
     def __init__(self,arm,weights):
@@ -28,7 +39,7 @@ class RegionalModel(nn.Module):
         self.mode=arm.split('_')[0]
         if self.mode in ('independent','shared','wide'):
             self.scorers=nn.ModuleList([nn.Sequential(nn.Linear(128,64),nn.Tanh(),nn.Linear(64,1,bias=False)) for _ in REGIONS])
-        else:
+        elif self.mode!='uniform':
             self.token=nn.Linear(128,64)
             self.query=nn.Linear(32,64,bias=False)
             self.score=nn.Linear(64,1,bias=False)
@@ -40,6 +51,10 @@ class RegionalModel(nn.Module):
                 h=self.local(x).flatten(2).transpose(1,2)
         a=self.anatomy(x.mean((2,3))).float()
         e=self.emb.weight
+        if self.mode=='uniform':
+            # Same intermediate grid and classifier as independent attention.
+            z=h.mean(1,keepdim=True).expand(-1,11,-1)
+            return a,self.status(torch.cat([z,e.expand(len(x),-1,-1)],dim=-1)).squeeze(-1).float()
         if self.mode in ('independent','shared','wide'):
             scores=torch.cat([s(h) for s in self.scorers],dim=2).transpose(1,2)
             if self.mode=='wide':
@@ -151,18 +166,19 @@ def train(a):
     wsha=digest(weights.read_bytes())
     require(wsha=='b3899882250c22946d0229d266049fcd133c169233530b36b9ffa7983988362f','ImageNet B3 weight integrity failure')
     rank_weight=0.10 if a.arm.endswith('_rank') else 0.0
-    flat=a.arm=='cbam22'
+    flat=a.arm in FLAT_ARMS
+    binary=a.arm=='binary'
     if flat:
-        from train_baseline import network, predict as infer
-        model=network(a.arm,weights).to(device)
+        from train_baseline import predict as infer
+        model=build_flat(a.arm,weights).to(device)
     else:
         model=RegionalModel(a.arm,weights).to(device)
         infer=predict
-    loss_names=['joint_cross_entropy'] if flat else ['anatomy','status','rank_unweighted']
+    loss_names=['binary_cross_entropy_2logits' if binary else 'joint_cross_entropy'] if flat else ['anatomy','status','rank_unweighted']
     cfg=dict(arm=a.arm,precision='float32',ranking_weight=rank_weight,sampler='same-region disjoint pairs v1',seed=a.seed,split_sha256=SPLIT,weights_sha256=wsha,commit=a.commit,
              epochs=a.epochs,patience=7,batch=a.batch,lr=.0001,weight_decay=.0001,
              torch=str(torch.__version__),torchvision=str(torchvision.__version__),gpu=torch.cuda.get_device_name(),
-             python=platform.python_version(),class_order=LABELS,
+             python=platform.python_version(),class_order=['negative','positive'] if binary else LABELS,
              joint_target_order=LABELS,quick=a.quick,train_size=len(tr),validation_size=0 if a.quick else len(va),
              test_size=0,parameters=sum(p.numel() for p in model.parameters()))
     save_json(out/'config.json',cfg)
@@ -210,7 +226,7 @@ def train(a):
             x,label=x.to(device,non_blocking=True),label.to(device,non_blocking=True)
             optimizer.zero_grad(set_to_none=True)
             if flat:
-                loss=F.cross_entropy(model(x),label)
+                loss=F.cross_entropy(model(x),label%2 if binary else label)
                 parts=loss.detach().reshape(1)
             else:
                 a_logits,t=model(x)
@@ -225,7 +241,8 @@ def train(a):
         prob=infer(model,val_loader,device)
         require(np.isfinite(prob).all(),'Nonfinite scores')
         score=metrics(y,prob)
-        target=y
+        # Keep region labels for AUROC, but use binary targets to index two-logit outputs.
+        target=y%2 if binary else y
         epoch_log=dict(epoch=epoch,plan_sha256=plan_hash,pairs_by_region=per_region,
             component_losses=dict(zip(loss_names,(components/len(data)).tolist())),lr=lr,train_loss=running/len(data),
             validation_loss=float(-np.log(prob[np.arange(len(y)),target].clip(1e-12)).mean()),
