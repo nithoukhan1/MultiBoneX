@@ -1,0 +1,8 @@
+max_distance,cross_pairs,direct_test,direct_unprefixed,direct_aug,indirect_unprefixed,all_linked_unprefixed,all_linked_aug
+0,6,3,6,0,0,6,0
+1,6,3,6,0,0,6,0
+2,37,24,28,0,8,36,0
+3,37,24,28,0,8,36,0
+4,159,95,124,1,65,189,1
+5,159,95,124,1,65,189,1
+6,812,349,538,2,337,875,5
