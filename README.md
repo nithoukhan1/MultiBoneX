@@ -13,4 +13,4 @@ One radiograph produces a distribution over 11 body regions and positive/negativ
 | [Experiment operations](docs/RUNBOOK.md) | Directory conventions, GitHub and Kaggle handoff, saved versions, artifacts and verification |
 | [Progress tracker](docs/TRACKER.md) | Completed work, next milestones and run ledger |
 
-**Development stage**. Eighteen development runs verified. See the [matched CBAM results and next notebooks](results/matched_cbam/README.md). The official test set remains closed. Use the [versioned dataset](https://doi.org/10.6084/m9.figshare.29936561.v2) and follow the originating providers’ terms.
+**Development stage**. Twenty-one development runs verified. See the [four-model comparison](results/wide/README.md) and [proposed confirmation plan](docs/CONFIRMATION_PLAN.md). The official test set remains closed. Use the [versioned dataset](https://doi.org/10.6084/m9.figshare.29936561.v2) and follow the originating providers’ terms.
