@@ -21,7 +21,7 @@ assert objective(torch.zeros(2,11),torch.zeros(2,11),torch.tensor([0,1]),1,0.1)[
 torch.set_num_threads(2)
 y=torch.tensor([0,1])
 x=torch.randn(2,3,224,224)
-for arm in ARMS:
+for arm in ('late','early','late_rank','early_rank','independent'):
     torch.manual_seed(17)
     m=RegionalModel(arm,weights)
     cache=[]
@@ -39,7 +39,7 @@ for arm in ARMS:
     del m,a,t,loss
 with tempfile.TemporaryDirectory(dir=base/'artifacts') as tmp:
     plans=[]
-    for arm in ARMS:
+    for arm in ('late','early','late_rank','early_rank','independent'):
         folder=Path(tmp)/arm
         args=SimpleNamespace(root=root,out=folder,manifest=None,seed=17,quick=True,arm=arm,weights=weights,
             commit='fixture',epochs=2,batch=32,workers=0,resume=None,stop_after=1)
