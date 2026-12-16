@@ -1,0 +1,63 @@
+{
+  "inventory": {
+    "V1": {
+      "test": 3280,
+      "development": 19278,
+      "aug_dev": 8644,
+      "sha256": {
+        "shared_identities": 102,
+        "test_files": 133,
+        "dev_files": 218
+      },
+      "gray_sha256": {
+        "shared_identities": 102,
+        "test_files": 133,
+        "dev_files": 218
+      }
+    },
+    "V2": {
+      "test": 3066,
+      "development": 18651,
+      "aug_dev": 8644,
+      "sha256": {
+        "shared_identities": 0,
+        "test_files": 0,
+        "dev_files": 0
+      },
+      "gray_sha256": {
+        "shared_identities": 0,
+        "test_files": 0,
+        "dev_files": 0
+      }
+    }
+  },
+  "edges": 3442,
+  "cross_different_region": 57,
+  "cross_different_status": 333,
+  "direct_test_related_pairs_by_distance": {
+    "0": 6,
+    "2": 31,
+    "4": 122,
+    "6": 653
+  },
+  "linked_by_hops": {
+    "1": 538,
+    "2": 228,
+    "3": 73,
+    "4": 25,
+    "5": 10,
+    "6": 1
+  },
+  "linked_families": 173,
+  "largest_five_families_removed_counts": [
+    175,
+    124,
+    122,
+    42,
+    29
+  ],
+  "only_via_aug": 0,
+  "linked_dev_to_test_total": 880,
+  "validation_aug_pairs": 4,
+  "direct_validation_aug_matches_same_label": 2
+}
