@@ -47,7 +47,8 @@ def archive(name,va,seed=17,revision=REV):
         (dest/'training.log').write_bytes(z.read(prefix[:-1]+'.log'))
     cfg,report,history=[json.loads((dest/(n+'.json')).read_text()) for n in ['config','metrics','history']]
     assert (cfg['arm'],cfg['seed'],cfg['test_size'],cfg['validation_size'],cfg['train_size'],cfg['quick'])==(arm,seed,0,1826,7306,False)
-    assert cfg['class_order']==list(LABELS) and cfg['lr']==cfg['weight_decay']==.0001
+    assert cfg['class_order']==(['negative','positive'] if arm=='binary' else list(LABELS))
+    assert cfg['joint_target_order']==list(LABELS) and cfg['lr']==cfg['weight_decay']==.0001
     assert cfg['weights_sha256']==digest(BASE/'artifacts/efficientnet_b3_rwightman-b3899882.pth')
     assert report['kind']=='validation_only' and report['arm']==arm
     assert cfg['commit']==revision and cfg['split_sha256']==SPLIT==report['split_sha256']
@@ -67,14 +68,17 @@ def archive(name,va,seed=17,revision=REV):
     print(name,'checksums, split identity, metrics passed',flush=True)
     return dest,arm,probs,report,receipt
 
-def main(seed=17,include_independent=False,capacity=False,cbam=False,wide=False):
+def main(seed=17,include_independent=False,capacity=False,cbam=False,wide=False,group_a=False):
     torch.set_num_threads(3)
     root=BASE.parent/'MultiBoneX_V2/dataset'
     tr,va=split_rows(root)
     names=JOBS if seed==17 else [f'05a_late_seed{seed}',f'05b_early_seed{seed}']
     if seed==41 and include_independent:
         names.append('05c_independent_seed41')
-    if wide:
+    if group_a:
+        from build_group_a import JOBS as extra, REV as revision, PARAMS
+        jobs=[archive(f'{label}_{arm}_seed{s}',va,s,revision) for label,arm,s in extra]
+    elif wide:
         from build_wide import JOBS as extra, REV as revision
         jobs=[archive(f'{label}_wide_seed{s}',va,s,revision) for label,s in extra]
     elif cbam:
@@ -89,8 +93,10 @@ def main(seed=17,include_independent=False,capacity=False,cbam=False,wide=False)
     for dest,arm,probs,report,receipt in jobs:
         cfg=json.loads((dest/'config.json').read_text())
         seed=cfg['seed']
-        if capacity or cbam or wide:
-            if wide:
+        if capacity or cbam or wide or group_a:
+            if group_a:
+                assert cfg['parameters']==PARAMS[arm] and seed==17
+            elif wide:
                 assert cfg['parameters']==10843284 and cfg['arm']=='wide'
             elif cbam:
                 assert cfg['parameters']==11025056 and cfg['arm']=='cbam22'
@@ -104,10 +110,12 @@ def main(seed=17,include_independent=False,capacity=False,cbam=False,wide=False)
         assert cfg['ranking_weight']==(.1 if arm.endswith('_rank') else 0)
         assert report['epochs_run']==min(35,report['best_epoch']+7)
         for i,ep in enumerate(json.loads((dest/'history.json').read_text()),1):
-            if wide:
+            if wide or (group_a and arm=='uniform'):
                 parts=ep['component_losses']
                 np.testing.assert_allclose(parts['anatomy']+parts['status'],ep['train_loss'],rtol=1e-5)
-            if cbam:
+            if group_a and arm=='binary':
+                np.testing.assert_allclose(ep['component_losses']['binary_cross_entropy_2logits'],ep['train_loss'],rtol=1e-5)
+            if cbam or (group_a and arm in ('flat22','se22')):
                 np.testing.assert_allclose(ep['component_losses']['joint_cross_entropy'],ep['train_loss'],rtol=1e-5)
             if (seed,i) not in plans:
                 plan,cnt=pair_schedule(tr,32,i+seed)
@@ -120,8 +128,9 @@ def main(seed=17,include_independent=False,capacity=False,cbam=False,wide=False)
     for dest,arm,probs,report,receipt in jobs:
         ck=torch.load(dest/'best.pt',map_location='cpu',weights_only=True)
         assert ck['epoch']==report['best_epoch'] and ck['config']==json.loads((dest/'config.json').read_text())
-        if cbam:
-            from train_baseline import network as build, predict as infer
+        if cbam or (group_a and arm!='uniform'):
+            from train_pilot import build_flat as build
+            from train_baseline import predict as infer
         else:
             build,infer=network,predict
         model=build(arm,BASE/'artifacts/efficientnet_b3_rwightman-b3899882.pth')
@@ -144,5 +153,6 @@ if __name__=='__main__':
     phase.add_argument('--capacity',action='store_true',help='Audit all four phase 06 jobs instead of the older pilots')
     phase.add_argument('--cbam',action='store_true',help='Audit the three matched phase 07 CBAM jobs')
     phase.add_argument('--wide',action='store_true',help='Audit the three phase 08 wide scorer jobs')
+    phase.add_argument('--group-a',action='store_true',help='Audit all four phase 09 seed-17 baselines')
     args=parser.parse_args()
-    main(args.seed,args.include_independent,args.capacity,args.cbam,args.wide)
+    main(args.seed,args.include_independent,args.capacity,args.cbam,args.wide,args.group_a)
