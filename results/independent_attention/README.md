@@ -40,7 +40,7 @@ We reassigned spatial maps by each of ten nonzero cyclic shifts. This keeps the 
 
 All ten swaps reduced independent attention AUROC on each seed. This supports dependence on map assignment. The swaps can also produce inputs unfamiliar to the classifier. They cannot show where a lesion is or how well a model would learn with a shared map throughout training.
 
-## Next experiment, fixed before phase 06 results
+## Phase 06 plan, recorded before results
 
 Train the same 11 scoring networks in both arms. Independent attention uses one normalized map per candidate. The shared control averages all 11 normalized maps and gives every candidate the same average during training and inference. Both retain the same candidate embedding in the final classifier and have 10,843,284 trainable parameters. The control matches parameter count and starting weights. Sharing changes how gradients reach each scorer and can change spatial sharpness. It does not isolate every difference in optimization.
 
@@ -51,7 +51,7 @@ Train the same 11 scoring networks in both arms. Independent attention uses one 
 | [06c independent, seed 73](../../notebooks/06c_independent_seed73.ipynb) | Third training seed | New 06d shared |
 | [06d shared, seed 73](../../notebooks/06d_shared_seed73.ipynb) | Third matched control | New 06c independent |
 
-Run 06a and 06b first, then 06c and 06d. The four jobs are independent. Use a fresh private Kaggle notebook per run, one GPU, internet enabled, the same MultiBoneX input as 05c and Save Version with Run All. No previous checkpoints or external input required. Keep ZIP and executed notebook under each launcher name. Only local training fixtures have run. All notebooks pin [revision 2c7e7fa](https://github.com/nithoukhan1/MultiBoneX/commit/2c7e7fa787e5ed41b74e7954d9ac00492d2923df). It adds the shared option and retains the existing independent computation.
+Run 06a and 06b first, then 06c and 06d. The four jobs are independent. Use a fresh private Kaggle notebook per run, one GPU, internet enabled, the same MultiBoneX input as 05c and Save Version with Run All. No previous checkpoints or external input required. Keep ZIP and executed notebook under each launcher name. All four runs have since been verified. See [the three-seed results](../capacity/README.md). All notebooks pin [revision 2c7e7fa](https://github.com/nithoukhan1/MultiBoneX/commit/2c7e7fa787e5ed41b74e7954d9ac00492d2923df). It adds the shared option and retains the existing independent computation.
 
 For this follow-up, report independent minus shared in mean regional validation AUROC at seeds 17, 41 and 73 with equal seed weighting, family-paired intervals, joint macro F1, Brier score and regional sensitivity analyses. Retain 35 epochs, patience seven and the original split. Report all three seeds irrespective of direction. A result driven by a small subgroup or inconsistent across seeds would weaken a general regional-specialization claim. Keep this exploratory question separate from the original early-versus-late comparison. Defer full-scale training and any test access.
 
