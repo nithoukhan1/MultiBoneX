@@ -1,0 +1,4 @@
+seed,both_correct,only_cbam_correct,only_independent_correct,both_wrong
+17,1274,131,142,279
+41,1272,144,149,261
+73,1307,144,123,252
