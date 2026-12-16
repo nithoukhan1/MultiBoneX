@@ -10,7 +10,7 @@ Updated 16 December 2026. Owner: project researcher. Record dates, immutable evi
 | Repository operations | Documented | [Kaggle workflow and receipt schema](RUNBOOK.md). |
 | Release and split audit | V2 verified | Fixed development split for both training seeds. |
 | Source implementation and smoke notebooks | Verified | Local training fixtures and Kaggle seed-17 validation replay completed. |
-| Development pilot | 15 verified runs | [Three-seed comparison and next notebooks](../results/capacity/README.md). The official test set remains closed. |
+| Development pilot | 18 verified runs | [Matched CBAM comparison and follow-up](../results/matched_cbam/README.md). The official test set remains closed. |
 | Full comparison | Conditional | Review replication before expanding. |
 | Ablations and sensitivity analyses | In progress | Map reassignment, parameter-matched pooling, masked borders and validation family checks completed. |
 | Freeze and internal test | Planned | Dated freeze and locked prediction files. |
@@ -19,7 +19,7 @@ Updated 16 December 2026. Owner: project researcher. Record dates, immutable evi
 
 ## Experiment ledger
 
-Nine seed-17, four seed-41 and two seed-73 Kaggle runs have passed validation replay. Saved version URLs remain pending. Add one row per attempt and link a full receipt using the schema in RUNBOOK.md.
+Ten seed-17, five seed-41 and three seed-73 Kaggle runs have passed validation replay. Saved version URLs remain pending. Add one row per attempt and link a full receipt using the schema in RUNBOOK.md.
 
 | Run ID | Stage | Model / seed | Code SHA / config | Split SHA | Kaggle saved version | Verified artifacts | Outcome |
 |---|---|---|---|---|---|---|---|
@@ -38,12 +38,17 @@ Nine seed-17, four seed-41 and two seed-73 Kaggle runs have passed validation re
 | 06b_shared_seed41 | Verified | shared / 41 | 2c7e7fa | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8688, best epoch / run 25 / 32 |
 | 06c_independent_seed73 | Verified | independent / 73 | 2c7e7fa | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8798, best epoch / run 25 / 32 |
 | 06d_shared_seed73 | Verified | shared / 73 | 2c7e7fa | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8637, best epoch / run 12 / 19 |
-| 07a_cbam22_seed17 | Ready | CBAM 22 classes / 17 | 94b806a | 7bea5dfc | Pending | Training fixture and reload passed | Awaiting Kaggle |
+| 07a_cbam22_seed17 | Verified | CBAM 22 classes / 17 | 94b806a | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8759, best epoch / run 15 / 22 |
 | 07b_setup_01 | Stopped before training | CBAM 22 classes / 41 | 94b806a | 7bea5dfc | URL pending | User traceback | Fixed train_val path unavailable. Attachment status unknown. |
-| 07b_cbam22_seed41 | Ready for retry | CBAM 22 classes / 41 | 94b806a | 7bea5dfc | Pending | Input discovery and local split checked | Reattach MultiBoneX if missing and run the updated launcher. |
-| 07c_cbam22_seed73 | Ready | CBAM 22 classes / 73 | 94b806a | 7bea5dfc | Pending | Training fixture and reload passed | Awaiting Kaggle |
+| 07b_cbam22_seed41 | Verified | CBAM 22 classes / 41 | 94b806a | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8765, best epoch / run 10 / 17 |
+| 07c_cbam22_seed73 | Verified | CBAM 22 classes / 73 | 94b806a | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8677, best epoch / run 14 / 21 |
+| 08a_wide_seed17 | Ready | Wide shared attention / 17 | 795ee45 | 7bea5dfc | Pending | Local training fixture and reload passed | Awaiting Kaggle |
+| 08b_wide_seed41 | Ready | Wide shared attention / 41 | 795ee45 | 7bea5dfc | Pending | Local training fixture and reload passed | Awaiting Kaggle |
+| 08c_wide_seed73 | Ready | Wide shared attention / 73 | 795ee45 | 7bea5dfc | Pending | Local training fixture and reload passed | Awaiting Kaggle |
 
 ## Decision log
+
+- 2026-12-16 — Independent attention minus matched CBAM averaged +0.20 points (95% validation interval −1.26 to +1.77). No clear overall winner. Limit the claim to the averaged-map comparison and check a wide shared scorer. Keep the test set sealed.
 
 - 2026-12-16 — Independent attention gained 1.18 AUROC points over matched shared attention on average. Without ankle and foot the gain was 0.44. Compare the existing CBAM 22-class model using matched training on three seeds. Keep all regions and defer test access.
 
