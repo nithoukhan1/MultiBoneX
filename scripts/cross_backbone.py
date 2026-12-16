@@ -91,15 +91,17 @@ class Encoder(nn.Module):
 
 
 class ComparisonModel(nn.Module):
-    def __init__(self,encoder,arm,head_type):
+    def __init__(self,encoder,arm,head_type,final_grid=False):
         super().__init__()
         if arm not in METHODS:
             raise ValueError('Unknown Phase 11 method '+arm)
         self.encoder=encoder
         self.regional=arm in ('wide','independent')
+        self.final_grid=final_grid
+        require(not final_grid or self.regional,'Final grid requires a regional head')
         dim=encoder.spec.final
         if self.regional:
-            self.head=head_type(arm,encoder.spec.local,dim)
+            self.head=head_type(arm,dim if final_grid else encoder.spec.local,dim)
         else:
             # Initialize the linear classifier before any optional gate, identically by seed.
             self.head=nn.Linear(dim,len(LABELS))
@@ -114,10 +116,10 @@ class ComparisonModel(nn.Module):
         h,g=self.encoder(x)
         if not self.regional:
             return self.head(self.encoder.pool(self.gate(g)))
-        tokens=self.head.local(h).flatten(2).transpose(1,2)
+        tokens=self.head.local(g if self.final_grid else h).flatten(2).transpose(1,2)
         return self.head.classify(tokens,self.encoder.pool(g))
 
 
-def build_cross(name,arm,verified_path,head_type):
+def build_cross(name,arm,verified_path,head_type,final_grid=False):
     encoder=Encoder(name,pretrained(name,verified_path))
-    return ComparisonModel(encoder,arm,head_type)
+    return ComparisonModel(encoder,arm,head_type,final_grid=final_grid)

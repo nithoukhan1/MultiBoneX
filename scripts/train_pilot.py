@@ -70,16 +70,20 @@ class RegionalHead(nn.Module):
         return a,logits
 
 class RegionalModel(RegionalHead):
-    def __init__(self,arm,weights):
+    def __init__(self,arm,weights,final_grid=False):
         base=efficientnet_b3(weights=None)
         base.load_state_dict(torch.load(weights,map_location='cpu',weights_only=True))
-        super().__init__(arm,136,1536,base.features)
+        super().__init__(arm,1536 if final_grid else 136,1536,base.features)
+        self.final_grid=final_grid
 
     def forward(self,x):
         for i,layer in enumerate(self.encoder):
             x=layer(x)
-            if i==5:
+            if i==5 and not self.final_grid:
                 h=self.local(x).flatten(2).transpose(1,2)
+        if self.final_grid:
+            require(tuple(x.shape[1:])==(1536,7,7),'Expected final EfficientNet-B3 feature grid')
+            h=self.local(x).flatten(2).transpose(1,2)
         return self.classify(h,x.mean((2,3)))
 
 def pair_schedule(rows,batch,seed):
@@ -146,6 +150,10 @@ def predict(model,loader,device):
 
 def train(a):
     started=time.monotonic()
+    final_grid=getattr(a,'final_grid',False)
+    if final_grid:
+        require(a.arm in ('wide','independent') and getattr(a,'backbone',None) in (None,'convnext_tiny'),
+                'Phase 12 requires a supported backbone and pooling method')
     root,out=Path(a.root),Path(a.out)
     out.mkdir(parents=True,exist_ok=True)
     require(not (out/'last.pt').exists() or a.resume,'Use a fresh run folder or --resume')
@@ -183,14 +191,14 @@ def train(a):
     flat=a.arm in FLAT_ARMS
     binary=a.arm=='binary'
     if backbone:
-        model=build_cross(backbone,a.arm,weights,RegionalHead).to(device)
+        model=build_cross(backbone,a.arm,weights,RegionalHead,final_grid=final_grid).to(device)
         from train_baseline import predict as flat_predict
         infer=flat_predict if flat else predict
     elif flat:
         from train_baseline import predict as infer
         model=build_flat(a.arm,weights).to(device)
     else:
-        model=RegionalModel(a.arm,weights).to(device)
+        model=RegionalModel(a.arm,weights,final_grid=final_grid).to(device)
         infer=predict
     loss_names=['binary_cross_entropy_2logits' if binary else 'joint_cross_entropy'] if flat else ['anatomy','status','rank_unweighted']
     cfg=dict(arm=a.arm,precision='float32',ranking_weight=rank_weight,sampler='same-region disjoint pairs v1',seed=a.seed,split_sha256=SPLIT,weights_sha256=wsha,commit=a.commit,
@@ -202,6 +210,11 @@ def train(a):
     if backbone:
         cfg.update(backbone=backbone,pretraining='IMAGENET1K_V1',
                    local_channels=SPECS[backbone].local,global_channels=SPECS[backbone].final)
+    if final_grid:
+        channels=SPECS[backbone].final if backbone else 1536
+        cfg.update(backbone=backbone or 'efficientnet_b3',pretraining='IMAGENET1K_V1',
+                   local_channels=channels,global_channels=channels,status_stage='final',
+                   status_grid=[7,7],projection_channels=128)
     save_json(out/'config.json',cfg)
     optimizer=torch.optim.AdamW(model.parameters(),lr=cfg['lr'],weight_decay=cfg['weight_decay'])
     scheduler=torch.optim.lr_scheduler.CosineAnnealingLR(optimizer,a.epochs)
@@ -304,6 +317,7 @@ if __name__=='__main__':
     p.add_argument('--manifest')
     p.add_argument('--out',required=True)
     p.add_argument('--arm',required=True,choices=ARMS)
+    p.add_argument('--final-grid',action='store_true',help='Pool final 7x7 features for Phase 12 status classification')
     p.add_argument('--backbone',choices=['densenet121','resnet50','convnext_tiny','swin_t'])
     p.add_argument('--seed',type=int,default=17)
     p.add_argument('--epochs',type=int,default=35)
