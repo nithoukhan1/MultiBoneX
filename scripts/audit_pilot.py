@@ -21,8 +21,18 @@ def archive(name,va,seed=17,revision=REV):
     dest=BASE/'artifacts'/f'pilot_seed{seed}'/name
     dest.mkdir(parents=True,exist_ok=True)
     ip=BASE/'output'/(name+'.ipynb')
-    assert code(ip)==code(BASE/'notebooks'/ip.name)
-    assert 'VERIFIED PILOT RUN' in ip.read_text(encoding='utf8')
+    expected=code(BASE/'notebooks'/ip.name)
+    returned=code(ip)
+    setup='current'
+    if name.startswith('07') and returned!=expected:
+        # Phase 07 originally inherited the 06a fixed path before mount discovery was added.
+        expected[0]=expected[0].replace('ROOT_OVERRIDE = None\n','')
+        expected[1]=code(BASE/'notebooks/06a_shared_seed17.ipynb')[1].replace('-seed17',f'-seed{seed}')
+        setup='original_fixed_path'
+    assert returned==expected
+    outputs=[o for c in json.loads(ip.read_bytes())['cells'] for o in c.get('outputs',[])]
+    assert not any(o['output_type']=='error' for o in outputs)
+    assert any('VERIFIED PILOT RUN' in ''.join(o.get('text',[])) for o in outputs)
     shutil.copy2(ip,dest/'executed.ipynb')
     archive=ip.with_suffix('.zip')
     with zipfile.ZipFile(archive) as z:
@@ -52,19 +62,22 @@ def archive(name,va,seed=17,revision=REV):
     np.testing.assert_allclose(probs[:,1::2].sum(1),[float(x['positive_probability']) for x in pred],atol=1e-7)
     y=np.array([LABELS.index(v['region']+'_'+v['status']) for v in va])
     check(report['metrics'],metrics(y,probs))
-    receipt=dict(input_zip_sha256=digest(archive),executed_sha256=digest(ip),hashes_verified=True,source_match=True,metrics_match=True)
+    receipt=dict(input_zip_sha256=digest(archive),executed_sha256=digest(ip),hashes_verified=True,source_match=True,launcher=setup,metrics_match=True)
     (dest/'audit.json').write_text(json.dumps(receipt,indent=2))
     print(name,'checksums, split identity, metrics passed',flush=True)
     return dest,arm,probs,report,receipt
 
-def main(seed=17,include_independent=False,capacity=False):
+def main(seed=17,include_independent=False,capacity=False,cbam=False):
     torch.set_num_threads(3)
     root=BASE.parent/'MultiBoneX_V2/dataset'
     tr,va=split_rows(root)
     names=JOBS if seed==17 else [f'05a_late_seed{seed}',f'05b_early_seed{seed}']
     if seed==41 and include_independent:
         names.append('05c_independent_seed41')
-    if capacity:
+    if cbam:
+        from build_matched_cbam import JOBS as extra, REV as revision
+        jobs=[archive(f'{label}_cbam22_seed{s}',va,s,revision) for label,s in extra]
+    elif capacity:
         from build_capacity import JOBS as extra, REV as revision
         jobs=[archive(f'{label}_{arm}_seed{s}',va,s,revision) for label,arm,s in extra]
     else:
@@ -73,8 +86,11 @@ def main(seed=17,include_independent=False,capacity=False):
     for dest,arm,probs,report,receipt in jobs:
         cfg=json.loads((dest/'config.json').read_text())
         seed=cfg['seed']
-        if capacity:
-            assert cfg['parameters']==10843284 and cfg['arm'] in ('shared','independent')
+        if capacity or cbam:
+            if cbam:
+                assert cfg['parameters']==11025056 and cfg['arm']=='cbam22'
+            else:
+                assert cfg['parameters']==10843284 and cfg['arm'] in ('shared','independent')
             last=torch.load(dest/'last.pt',map_location='cpu',weights_only=True)
             assert last['config']==cfg and last['epoch']==report['epochs_run']
             assert last['chosen']==report['best_epoch'] and last['history']==json.loads((dest/'history.json').read_text())
@@ -83,6 +99,8 @@ def main(seed=17,include_independent=False,capacity=False):
         assert cfg['ranking_weight']==(.1 if arm.endswith('_rank') else 0)
         assert report['epochs_run']==min(35,report['best_epoch']+7)
         for i,ep in enumerate(json.loads((dest/'history.json').read_text()),1):
+            if cbam:
+                np.testing.assert_allclose(ep['component_losses']['joint_cross_entropy'],ep['train_loss'],rtol=1e-5)
             if (seed,i) not in plans:
                 plan,cnt=pair_schedule(tr,32,i+seed)
                 assert sum(cnt.values())==3094
@@ -94,9 +112,13 @@ def main(seed=17,include_independent=False,capacity=False):
     for dest,arm,probs,report,receipt in jobs:
         ck=torch.load(dest/'best.pt',map_location='cpu',weights_only=True)
         assert ck['epoch']==report['best_epoch'] and ck['config']==json.loads((dest/'config.json').read_text())
-        model=network(arm,BASE/'artifacts/efficientnet_b3_rwightman-b3899882.pth')
+        if cbam:
+            from train_baseline import network as build, predict as infer
+        else:
+            build,infer=network,predict
+        model=build(arm,BASE/'artifacts/efficientnet_b3_rwightman-b3899882.pth')
         model.load_state_dict(ck['model'])
-        replay=predict(model.to('cuda'),loader,'cuda')
+        replay=infer(model.to('cuda'),loader,'cuda')
         diff=np.abs(probs-replay)
         receipt.update(max_abs_probability_delta=float(diff.max()),winner_changes=int((replay.argmax(1)!=probs.argmax(1)).sum()),
             replayed=len(replay),replay_macro=metrics(np.array(loader.dataset.y),replay)['macro_region_auroc'])
@@ -110,6 +132,8 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--seed',type=int,choices=[17,41],default=17)
     parser.add_argument('--include-independent',action='store_true')
-    parser.add_argument('--capacity',action='store_true',help='Audit all four phase 06 jobs instead of the older pilots')
+    phase=parser.add_mutually_exclusive_group()
+    phase.add_argument('--capacity',action='store_true',help='Audit all four phase 06 jobs instead of the older pilots')
+    phase.add_argument('--cbam',action='store_true',help='Audit the three matched phase 07 CBAM jobs')
     args=parser.parse_args()
-    main(args.seed,args.include_independent,args.capacity)
+    main(args.seed,args.include_independent,args.capacity,args.cbam)
