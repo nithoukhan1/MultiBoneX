@@ -16,7 +16,7 @@ def digest(file):
     return hashlib.sha256(file.read_bytes()).hexdigest()
 def code(p):
     return [''.join(c['source']).strip() for c in json.loads(p.read_bytes())['cells'] if c['cell_type']=='code']
-def archive(name,va,seed=17):
+def archive(name,va,seed=17,revision=REV):
     arm=name.split('_',1)[1].removesuffix(f'_seed{seed}')
     dest=BASE/'artifacts'/f'pilot_seed{seed}'/name
     dest.mkdir(parents=True,exist_ok=True)
@@ -40,7 +40,7 @@ def archive(name,va,seed=17):
     assert cfg['class_order']==list(LABELS) and cfg['lr']==cfg['weight_decay']==.0001
     assert cfg['weights_sha256']==digest(BASE/'artifacts/efficientnet_b3_rwightman-b3899882.pth')
     assert report['kind']=='validation_only' and report['arm']==arm
-    assert cfg['commit']==REV and cfg['split_sha256']==SPLIT==report['split_sha256']
+    assert cfg['commit']==revision and cfg['split_sha256']==SPLIT==report['split_sha256']
     assert report['best_reload_passed'] and report['best_epoch']==max(history,key=lambda x:x['macro_region_auroc'])['epoch']
     assert len(history)==report['epochs_run']
     pred=list(csv.DictReader((dest/'validation_predictions.csv').open()))
@@ -57,31 +57,43 @@ def archive(name,va,seed=17):
     print(name,'checksums, split identity, metrics passed',flush=True)
     return dest,arm,probs,report,receipt
 
-def main(seed=17,include_independent=False):
+def main(seed=17,include_independent=False,capacity=False):
     torch.set_num_threads(3)
     root=BASE.parent/'MultiBoneX_V2/dataset'
     tr,va=split_rows(root)
     names=JOBS if seed==17 else [f'05a_late_seed{seed}',f'05b_early_seed{seed}']
     if seed==41 and include_independent:
         names.append('05c_independent_seed41')
-    jobs=[archive(n,va,seed) for n in names]
+    if capacity:
+        from build_capacity import JOBS as extra, REV as revision
+        jobs=[archive(f'{label}_{arm}_seed{s}',va,s,revision) for label,arm,s in extra]
+    else:
+        jobs=[archive(n,va,seed) for n in names]
     plans={}
     for dest,arm,probs,report,receipt in jobs:
         cfg=json.loads((dest/'config.json').read_text())
+        seed=cfg['seed']
+        if capacity:
+            assert cfg['parameters']==10843284 and cfg['arm'] in ('shared','independent')
+            last=torch.load(dest/'last.pt',map_location='cpu',weights_only=True)
+            assert last['config']==cfg and last['epoch']==report['epochs_run']
+            assert last['chosen']==report['best_epoch'] and last['history']==json.loads((dest/'history.json').read_text())
+            del last
         assert cfg['epochs']==35 and cfg['patience']==7 and cfg['batch']==32 and cfg['precision']=='float32'
         assert cfg['ranking_weight']==(.1 if arm.endswith('_rank') else 0)
         assert report['epochs_run']==min(35,report['best_epoch']+7)
         for i,ep in enumerate(json.loads((dest/'history.json').read_text()),1):
-            if i not in plans:
+            if (seed,i) not in plans:
                 plan,cnt=pair_schedule(tr,32,i+seed)
-                plans[i]=(hashlib.sha256(json.dumps(plan,separators=(',',':')).encode()).hexdigest(),cnt)
-            assert ep['epoch']==i and (ep['plan_sha256'],ep['pairs_by_region'])==plans[i]
+                assert sum(cnt.values())==3094
+                plans[seed,i]=(hashlib.sha256(json.dumps(plan,separators=(',',':')).encode()).hexdigest(),cnt)
+            assert ep['epoch']==i and (ep['plan_sha256'],ep['pairs_by_region'])==plans[seed,i]
             np.testing.assert_allclose(ep['lr'],.0001*(1+np.cos(np.pi*(i-1)/35))/2,rtol=1e-6)
     print('Schedules and stopping checks verified',len(plans),flush=True)
     loader=DataLoader(Images(root,va,False),batch_size=32)
     for dest,arm,probs,report,receipt in jobs:
         ck=torch.load(dest/'best.pt',map_location='cpu',weights_only=True)
-        assert ck['epoch']==report['best_epoch']
+        assert ck['epoch']==report['best_epoch'] and ck['config']==json.loads((dest/'config.json').read_text())
         model=network(arm,BASE/'artifacts/efficientnet_b3_rwightman-b3899882.pth')
         model.load_state_dict(ck['model'])
         replay=predict(model.to('cuda'),loader,'cuda')
@@ -98,5 +110,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--seed',type=int,choices=[17,41],default=17)
     parser.add_argument('--include-independent',action='store_true')
+    parser.add_argument('--capacity',action='store_true',help='Audit all four phase 06 jobs instead of the older pilots')
     args=parser.parse_args()
-    main(args.seed,args.include_independent)
+    main(args.seed,args.include_independent,args.capacity)
