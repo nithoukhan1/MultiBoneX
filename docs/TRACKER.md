@@ -39,7 +39,8 @@ Nine seed-17, four seed-41 and two seed-73 Kaggle runs have passed validation re
 | 06c_independent_seed73 | Verified | independent / 73 | 2c7e7fa | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8798, best epoch / run 25 / 32 |
 | 06d_shared_seed73 | Verified | shared / 73 | 2c7e7fa | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8637, best epoch / run 12 / 19 |
 | 07a_cbam22_seed17 | Ready | CBAM 22 classes / 17 | 94b806a | 7bea5dfc | Pending | Training fixture and reload passed | Awaiting Kaggle |
-| 07b_cbam22_seed41 | Ready | CBAM 22 classes / 41 | 94b806a | 7bea5dfc | Pending | Training fixture and reload passed | Awaiting Kaggle |
+| 07b_setup_01 | Stopped before training | CBAM 22 classes / 41 | 94b806a | 7bea5dfc | URL pending | User traceback | Fixed train_val path unavailable. Attachment status unknown. |
+| 07b_cbam22_seed41 | Ready for retry | CBAM 22 classes / 41 | 94b806a | 7bea5dfc | Pending | Input discovery and local split checked | Reattach MultiBoneX if missing and run the updated launcher. |
 | 07c_cbam22_seed73 | Ready | CBAM 22 classes / 73 | 94b806a | 7bea5dfc | Pending | Training fixture and reload passed | Awaiting Kaggle |
 
 ## Decision log
