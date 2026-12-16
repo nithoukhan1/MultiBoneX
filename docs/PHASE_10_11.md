@@ -1,6 +1,6 @@
 # Phases 10 and 11 · Kaggle run guide
 
-**Prepared 16 December 2026. No Phase 10 or 11 Kaggle run has been started.** First check the four [Phase 09 exports](PHASE_09.md). These launchers do not consume any previous checkpoints. Wait for the Phase 09 review to catch any shared protocol issue before spending GPU time.
+**Completed 17 December 2026.** All exports passed review. See the [individual results and paired comparisons](../results/cross_backbone/README.md). The launch instructions below are retained for reproducibility.
 
 ## Launch order
 

@@ -1,5 +1,7 @@
 # MultiBoneX classification study
 
+**17 December 2026** · [Review all 72 verified Phase 09–11 runs](results/cross_backbone/README.md) and the [proposed Phase 12 experiment](docs/PHASE_12_DECISION.md). The official test remains closed.
+
 **Working title**  
 *Anatomy-Conditioned Multiple-Instance Learning for Joint Region and Abnormality-Status Classification on MultiBoneX V2*
 

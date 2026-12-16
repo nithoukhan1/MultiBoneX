@@ -1,6 +1,6 @@
 # Study tracker
 
-Updated 16 December 2026. Owner: project researcher. Record dates, immutable evidence and outcomes for every change.
+Updated 17 December 2026. Owner: project researcher. Record dates, immutable evidence and outcomes for every change.
 
 | Stage | Status | Evidence or completion condition |
 |---|---|---|
@@ -11,7 +11,7 @@ Updated 16 December 2026. Owner: project researcher. Record dates, immutable evi
 | Release and split audit | V2 verified | Fixed development split for all three training seeds. |
 | Source implementation and smoke notebooks | Verified | Local training fixtures and Kaggle seed-17 validation replay completed. |
 | Development pilot | 21 verified runs | [Phase 08 and four-model comparison](../results/wide/README.md). The official test set remains closed. |
-| Full comparison | Phases 10 and 11 prepared | [Phase 09](PHASE_09.md) exports pending verification. [Next 68 launchers and order](PHASE_10_11.md) ready. No new full runs started. |
+| Full comparison | 72 additional verified runs, 93 total | [Phases 09–11 results and individual reports](../results/cross_backbone/README.md). All 131,472 new validation predictions replayed with unchanged top classes. |
 | Ablations and sensitivity analyses | In progress | Map reassignment, parameter-matched pooling, masked borders and validation family checks completed. |
 | Freeze and internal test | Proposed | [Review eligibility, checkpoints and decision rule](CONFIRMATION_PLAN.md) before locking the evaluator. |
 | External evaluation | Optional, no eligible cohort selected | GRAZPEDWRI-DX excluded due to reported overlap. Evaluate another cohort only after verifying independence and endpoint compatibility. |
@@ -45,12 +45,82 @@ Eleven seed-17, six seed-41 and four seed-73 Kaggle runs have passed validation 
 | 08a_wide_seed17 | Verified | Wide shared attention / 17 | 795ee45 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8592, best epoch / run 10 / 17 |
 | 08b_wide_seed41 | Verified | Wide shared attention / 41 | 795ee45 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8561, best epoch / run 15 / 22 |
 | 08c_wide_seed73 | Verified | Wide shared attention / 73 | 795ee45 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8604, best epoch / run 22 / 29 |
-| 09a_flat22_seed17 | Ready | Plain 22 classes / 17 | 75e944e | 7bea5dfc | Pending | Training-only GPU checks and reload passed | Awaiting Kaggle |
-| 09b_se22_seed17 | Ready | Added Squeeze-and-Excitation / 17 | 75e944e | 7bea5dfc | Pending | Training-only GPU checks and reload passed | Awaiting Kaggle |
-| 09c_binary_seed17 | Ready | Direct binary / 17 | 75e944e | 7bea5dfc | Pending | Training-only GPU checks and reload passed | Awaiting Kaggle |
-| 09d_uniform_seed17 | Ready | Hierarchical uniform pooling / 17 | 75e944e | 7bea5dfc | Pending | Training-only GPU checks and reload passed | Awaiting Kaggle |
+| 09a_flat22_seed17 | Verified | EfficientNet-B3 Plain 22 classes / 17 | 75e944e | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8706, best epoch / run 13 / 20 |
+| 09b_se22_seed17 | Verified | EfficientNet-B3 Added SE / 17 | 75e944e | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8672, best epoch / run 16 / 23 |
+| 09c_binary_seed17 | Verified | EfficientNet-B3 Direct binary / 17 | 75e944e | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8601, best epoch / run 20 / 27 |
+| 09d_uniform_seed17 | Verified | EfficientNet-B3 Uniform pooling / 17 | 75e944e | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8613, best epoch / run 13 / 20 |
+| 10a_flat22_seed41 | Verified | EfficientNet-B3 Plain 22 classes / 41 | 75e944e | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8715, best epoch / run 9 / 16 |
+| 10b_se22_seed41 | Verified | EfficientNet-B3 Added SE / 41 | 75e944e | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8782, best epoch / run 7 / 14 |
+| 10c_binary_seed41 | Verified | EfficientNet-B3 Direct binary / 41 | 75e944e | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8650, best epoch / run 24 / 31 |
+| 10d_uniform_seed41 | Verified | EfficientNet-B3 Uniform pooling / 41 | 75e944e | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8653, best epoch / run 24 / 31 |
+| 10e_flat22_seed73 | Verified | EfficientNet-B3 Plain 22 classes / 73 | 75e944e | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8663, best epoch / run 12 / 19 |
+| 10f_se22_seed73 | Verified | EfficientNet-B3 Added SE / 73 | 75e944e | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8616, best epoch / run 4 / 11 |
+| 10g_binary_seed73 | Verified | EfficientNet-B3 Direct binary / 73 | 75e944e | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8704, best epoch / run 29 / 35 |
+| 10h_uniform_seed73 | Verified | EfficientNet-B3 Uniform pooling / 73 | 75e944e | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8718, best epoch / run 11 / 18 |
+| 11a01_densenet121_wide_seed17 | Verified | DenseNet-121 Wide shared / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8612, best epoch / run 8 / 15 |
+| 11a02_densenet121_independent_seed17 | Verified | DenseNet-121 Independent attention / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8645, best epoch / run 11 / 18 |
+| 11a03_densenet121_flat22_seed17 | Verified | DenseNet-121 Plain 22 classes / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8691, best epoch / run 8 / 15 |
+| 11a04_densenet121_se22_seed17 | Verified | DenseNet-121 Added SE / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8709, best epoch / run 6 / 13 |
+| 11a05_densenet121_cbam22_seed17 | Verified | DenseNet-121 CBAM / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8621, best epoch / run 3 / 10 |
+| 11a06_densenet121_wide_seed41 | Verified | DenseNet-121 Wide shared / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8682, best epoch / run 19 / 26 |
+| 11a07_densenet121_independent_seed41 | Verified | DenseNet-121 Independent attention / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8644, best epoch / run 20 / 27 |
+| 11a08_densenet121_flat22_seed41 | Verified | DenseNet-121 Plain 22 classes / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8816, best epoch / run 9 / 16 |
+| 11a09_densenet121_se22_seed41 | Verified | DenseNet-121 Added SE / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8807, best epoch / run 15 / 22 |
+| 11a10_densenet121_cbam22_seed41 | Verified | DenseNet-121 CBAM / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8704, best epoch / run 8 / 15 |
+| 11a11_densenet121_wide_seed73 | Verified | DenseNet-121 Wide shared / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8642, best epoch / run 13 / 20 |
+| 11a12_densenet121_independent_seed73 | Verified | DenseNet-121 Independent attention / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8661, best epoch / run 8 / 15 |
+| 11a13_densenet121_flat22_seed73 | Verified | DenseNet-121 Plain 22 classes / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8797, best epoch / run 22 / 29 |
+| 11a14_densenet121_se22_seed73 | Verified | DenseNet-121 Added SE / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8756, best epoch / run 14 / 21 |
+| 11a15_densenet121_cbam22_seed73 | Verified | DenseNet-121 CBAM / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8656, best epoch / run 11 / 18 |
+| 11b01_resnet50_wide_seed17 | Verified | ResNet-50 Wide shared / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8421, best epoch / run 15 / 22 |
+| 11b02_resnet50_independent_seed17 | Verified | ResNet-50 Independent attention / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8512, best epoch / run 14 / 21 |
+| 11b03_resnet50_flat22_seed17 | Verified | ResNet-50 Plain 22 classes / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8745, best epoch / run 21 / 28 |
+| 11b04_resnet50_se22_seed17 | Verified | ResNet-50 Added SE / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8701, best epoch / run 16 / 23 |
+| 11b05_resnet50_cbam22_seed17 | Verified | ResNet-50 CBAM / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8762, best epoch / run 15 / 22 |
+| 11b06_resnet50_wide_seed41 | Verified | ResNet-50 Wide shared / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8344, best epoch / run 18 / 25 |
+| 11b07_resnet50_independent_seed41 | Verified | ResNet-50 Independent attention / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8457, best epoch / run 7 / 14 |
+| 11b08_resnet50_flat22_seed41 | Verified | ResNet-50 Plain 22 classes / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8641, best epoch / run 13 / 20 |
+| 11b09_resnet50_se22_seed41 | Verified | ResNet-50 Added SE / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8791, best epoch / run 25 / 32 |
+| 11b10_resnet50_cbam22_seed41 | Verified | ResNet-50 CBAM / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8642, best epoch / run 8 / 15 |
+| 11b11_resnet50_wide_seed73 | Verified | ResNet-50 Wide shared / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8403, best epoch / run 31 / 35 |
+| 11b12_resnet50_independent_seed73 | Verified | ResNet-50 Independent attention / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8568, best epoch / run 11 / 18 |
+| 11b13_resnet50_flat22_seed73 | Verified | ResNet-50 Plain 22 classes / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8692, best epoch / run 5 / 12 |
+| 11b14_resnet50_se22_seed73 | Verified | ResNet-50 Added SE / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8793, best epoch / run 25 / 32 |
+| 11b15_resnet50_cbam22_seed73 | Verified | ResNet-50 CBAM / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8681, best epoch / run 21 / 28 |
+| 11c01_convnext_tiny_wide_seed17 | Verified | ConvNeXt-Tiny Wide shared / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8526, best epoch / run 3 / 10 |
+| 11c02_convnext_tiny_independent_seed17 | Verified | ConvNeXt-Tiny Independent attention / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8584, best epoch / run 14 / 21 |
+| 11c03_convnext_tiny_flat22_seed17 | Verified | ConvNeXt-Tiny Plain 22 classes / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8741, best epoch / run 3 / 10 |
+| 11c04_convnext_tiny_se22_seed17 | Verified | ConvNeXt-Tiny Added SE / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8724, best epoch / run 3 / 10 |
+| 11c05_convnext_tiny_cbam22_seed17 | Verified | ConvNeXt-Tiny CBAM / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8767, best epoch / run 8 / 15 |
+| 11c06_convnext_tiny_wide_seed41 | Verified | ConvNeXt-Tiny Wide shared / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8649, best epoch / run 9 / 16 |
+| 11c07_convnext_tiny_independent_seed41 | Verified | ConvNeXt-Tiny Independent attention / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8741, best epoch / run 6 / 13 |
+| 11c08_convnext_tiny_flat22_seed41 | Verified | ConvNeXt-Tiny Plain 22 classes / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8824, best epoch / run 4 / 11 |
+| 11c09_convnext_tiny_se22_seed41 | Verified | ConvNeXt-Tiny Added SE / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8812, best epoch / run 3 / 10 |
+| 11c10_convnext_tiny_cbam22_seed41 | Verified | ConvNeXt-Tiny CBAM / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8788, best epoch / run 4 / 11 |
+| 11c11_convnext_tiny_wide_seed73 | Verified | ConvNeXt-Tiny Wide shared / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8533, best epoch / run 7 / 14 |
+| 11c12_convnext_tiny_independent_seed73 | Verified | ConvNeXt-Tiny Independent attention / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8678, best epoch / run 6 / 13 |
+| 11c13_convnext_tiny_flat22_seed73 | Verified | ConvNeXt-Tiny Plain 22 classes / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8838, best epoch / run 10 / 17 |
+| 11c14_convnext_tiny_se22_seed73 | Verified | ConvNeXt-Tiny Added SE / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8811, best epoch / run 7 / 14 |
+| 11c15_convnext_tiny_cbam22_seed73 | Verified | ConvNeXt-Tiny CBAM / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8885, best epoch / run 9 / 16 |
+| 11d01_swin_t_wide_seed17 | Verified | Swin Transformer Tiny Wide shared / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8709, best epoch / run 15 / 22 |
+| 11d02_swin_t_independent_seed17 | Verified | Swin Transformer Tiny Independent attention / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8754, best epoch / run 33 / 35 |
+| 11d03_swin_t_flat22_seed17 | Verified | Swin Transformer Tiny Plain 22 classes / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8722, best epoch / run 14 / 21 |
+| 11d04_swin_t_se22_seed17 | Verified | Swin Transformer Tiny Added SE / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8792, best epoch / run 12 / 19 |
+| 11d05_swin_t_cbam22_seed17 | Verified | Swin Transformer Tiny CBAM / 17 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed, completion cell checked locally | Mean AUROC 0.8792, best epoch / run 16 / 23 |
+| 11d06_swin_t_wide_seed41 | Verified | Swin Transformer Tiny Wide shared / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8607, best epoch / run 7 / 14 |
+| 11d07_swin_t_independent_seed41 | Verified | Swin Transformer Tiny Independent attention / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8662, best epoch / run 5 / 12 |
+| 11d08_swin_t_flat22_seed41 | Verified | Swin Transformer Tiny Plain 22 classes / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8860, best epoch / run 6 / 13 |
+| 11d09_swin_t_se22_seed41 | Verified | Swin Transformer Tiny Added SE / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8726, best epoch / run 5 / 12 |
+| 11d10_swin_t_cbam22_seed41 | Verified | Swin Transformer Tiny CBAM / 41 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8808, best epoch / run 4 / 11 |
+| 11d11_swin_t_wide_seed73 | Verified | Swin Transformer Tiny Wide shared / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8682, best epoch / run 9 / 16 |
+| 11d12_swin_t_independent_seed73 | Verified | Swin Transformer Tiny Independent attention / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8659, best epoch / run 10 / 17 |
+| 11d13_swin_t_flat22_seed73 | Verified | Swin Transformer Tiny Plain 22 classes / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8760, best epoch / run 6 / 13 |
+| 11d14_swin_t_se22_seed73 | Verified | Swin Transformer Tiny Added SE / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8748, best epoch / run 10 / 17 |
+| 11d15_swin_t_cbam22_seed73 | Verified | Swin Transformer Tiny CBAM / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8870, best epoch / run 5 / 12 |
 
 ## Decision log
+
+- 2026-12-17 — [All 72 exports verified](../results/cross_backbone/README.md). The independent model improved mean regional AUROC by 0.84 percentage points over wide sharing and trailed plain classification by 0.92 across five backbones. [Phase 12 feature-stage experiment](PHASE_12_DECISION.md) proposed. No new training or official test evaluation.
 
 - 2026-12-16 — Prepared eight matched EfficientNet-B3 repeats and sixty cross-backbone launchers. Review returned Phase 09 jobs before launching. [Phase 10 run list](../notebooks/phase10/runs.csv) and [Phase 11 run list](../notebooks/phase11/runs.csv) record the pinned source, parameters, seed and export names.
 

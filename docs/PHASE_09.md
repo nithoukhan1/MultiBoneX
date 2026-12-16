@@ -1,6 +1,6 @@
 # Phase 09 · Four EfficientNet-B3 baselines at seed 17
 
-**Ready to import.** These independent jobs can run in parallel. With two GPU slots, start 09a and 09d together, then 09b and 09c. All four matter regardless of which performs best.
+**Completed 17 December 2026.** All exports passed review. See the [individual results and paired comparisons](../results/cross_backbone/README.md). The launch instructions below are retained for reproducibility.
 
 | Launcher | Question |
 |---|---|
