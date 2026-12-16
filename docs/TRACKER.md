@@ -8,18 +8,18 @@ Updated 16 December 2026. Owner: project researcher. Record dates, immutable evi
 | Published work and novelty screen | Completed for planning | [Review](LITERATURE.md), including HAMIL-Net and ASH-MIL. Refresh before submission. |
 | Framework and experiment design | Drafted | [Protocol](STUDY_PLAN.md). Freeze statistical settings, eligibility and hyperparameter budgets before formal experiments. |
 | Repository operations | Documented | [Kaggle workflow and receipt schema](RUNBOOK.md). |
-| Release and split audit | V2 verified | Fixed development split for both training seeds. |
+| Release and split audit | V2 verified | Fixed development split for all three training seeds. |
 | Source implementation and smoke notebooks | Verified | Local training fixtures and Kaggle seed-17 validation replay completed. |
-| Development pilot | 18 verified runs | [Matched CBAM comparison and follow-up](../results/matched_cbam/README.md). The official test set remains closed. |
-| Full comparison | Conditional | Review replication before expanding. |
+| Development pilot | 21 verified runs | [Phase 08 and four-model comparison](../results/wide/README.md). The official test set remains closed. |
+| Full comparison | Development complete | Three seeds for each of four candidate models. Pause additional training. |
 | Ablations and sensitivity analyses | In progress | Map reassignment, parameter-matched pooling, masked borders and validation family checks completed. |
-| Freeze and internal test | Planned | Dated freeze and locked prediction files. |
+| Freeze and internal test | Proposed | [Review eligibility, checkpoints and decision rule](CONFIRMATION_PLAN.md) before locking the evaluator. |
 | External evaluation | Optional, no eligible cohort selected | GRAZPEDWRI-DX excluded due to reported overlap. Evaluate another cohort only after verifying independence and endpoint compatibility. |
 | Figures, manuscript, submission checks | Planned | Rebuild figures and metrics; complete reporting checklist and verify venue eligibility. |
 
 ## Experiment ledger
 
-Ten seed-17, five seed-41 and three seed-73 Kaggle runs have passed validation replay. Saved version URLs remain pending. Add one row per attempt and link a full receipt using the schema in RUNBOOK.md.
+Eleven seed-17, six seed-41 and four seed-73 Kaggle runs have passed validation replay. Saved version URLs remain pending. Add one row per attempt and link a full receipt using the schema in RUNBOOK.md.
 
 | Run ID | Stage | Model / seed | Code SHA / config | Split SHA | Kaggle saved version | Verified artifacts | Outcome |
 |---|---|---|---|---|---|---|---|
@@ -42,11 +42,13 @@ Ten seed-17, five seed-41 and three seed-73 Kaggle runs have passed validation r
 | 07b_setup_01 | Stopped before training | CBAM 22 classes / 41 | 94b806a | 7bea5dfc | URL pending | User traceback | Fixed train_val path unavailable. Attachment status unknown. |
 | 07b_cbam22_seed41 | Verified | CBAM 22 classes / 41 | 94b806a | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8765, best epoch / run 10 / 17 |
 | 07c_cbam22_seed73 | Verified | CBAM 22 classes / 73 | 94b806a | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8677, best epoch / run 14 / 21 |
-| 08a_wide_seed17 | Ready | Wide shared attention / 17 | 795ee45 | 7bea5dfc | Pending | Local training fixture and reload passed | Awaiting Kaggle |
-| 08b_wide_seed41 | Ready | Wide shared attention / 41 | 795ee45 | 7bea5dfc | Pending | Local training fixture and reload passed | Awaiting Kaggle |
-| 08c_wide_seed73 | Ready | Wide shared attention / 73 | 795ee45 | 7bea5dfc | Pending | Local training fixture and reload passed | Awaiting Kaggle |
+| 08a_wide_seed17 | Verified | Wide shared attention / 17 | 795ee45 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8592, best epoch / run 10 / 17 |
+| 08b_wide_seed41 | Verified | Wide shared attention / 41 | 795ee45 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8561, best epoch / run 15 / 22 |
+| 08c_wide_seed73 | Verified | Wide shared attention / 73 | 795ee45 | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8604, best epoch / run 22 / 29 |
 
 ## Decision log
+
+- 2026-12-16 — Independent regional attention exceeded wide sharing by 1.68 points (paired 95% validation interval +0.51 to +2.96). The two shared controls support further study. The CBAM advantage remains inconclusive. Stop pilot training and review the proposed confirmation plan before accessing the holdout.
 
 - 2026-12-16 — Independent attention minus matched CBAM averaged +0.20 points (95% validation interval −1.26 to +1.77). No clear overall winner. Limit the claim to the averaged-map comparison and check a wide shared scorer. Keep the test set sealed.
 
