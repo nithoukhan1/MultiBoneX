@@ -13,7 +13,7 @@ import torchvision, platform
 from train_baseline import (SPLIT,REGIONS,LABELS,Images,split_rows,metrics,atomic_save,
                             save_json,digest,require)
 
-ARMS=('late','early','late_rank','early_rank','independent','shared')
+ARMS=('late','early','late_rank','early_rank','independent','shared','cbam22')
 
 class RegionalModel(nn.Module):
     def __init__(self,arm,weights):
@@ -148,7 +148,14 @@ def train(a):
     wsha=digest(weights.read_bytes())
     require(wsha=='b3899882250c22946d0229d266049fcd133c169233530b36b9ffa7983988362f','ImageNet B3 weight integrity failure')
     rank_weight=0.10 if a.arm.endswith('_rank') else 0.0
-    model=RegionalModel(a.arm,weights).to(device)
+    flat=a.arm=='cbam22'
+    if flat:
+        from train_baseline import network, predict as infer
+        model=network(a.arm,weights).to(device)
+    else:
+        model=RegionalModel(a.arm,weights).to(device)
+        infer=predict
+    loss_names=['joint_cross_entropy'] if flat else ['anatomy','status','rank_unweighted']
     cfg=dict(arm=a.arm,precision='float32',ranking_weight=rank_weight,sampler='same-region disjoint pairs v1',seed=a.seed,split_sha256=SPLIT,weights_sha256=wsha,commit=a.commit,
              epochs=a.epochs,patience=7,batch=a.batch,lr=.0001,weight_decay=.0001,
              torch=str(torch.__version__),torchvision=str(torchvision.__version__),gpu=torch.cuda.get_device_name(),
@@ -191,7 +198,7 @@ def train(a):
         plan,per_region=pair_schedule(tr,a.batch,a.seed+epoch)
         plan_hash=digest(json.dumps(plan,separators=(',',':')).encode())
         loader=DataLoader(data,batch_sampler=[ids for ids,_ in plan],generator=g,num_workers=a.workers,pin_memory=True)
-        components=torch.zeros(3,device=device)
+        components=torch.zeros(len(loss_names),device=device)
         model.train()
         running=0.
         now=time.monotonic()
@@ -199,8 +206,12 @@ def train(a):
         for step,(x,label) in enumerate(loader):
             x,label=x.to(device,non_blocking=True),label.to(device,non_blocking=True)
             optimizer.zero_grad(set_to_none=True)
-            a_logits,t=model(x)
-            loss,parts=objective(a_logits,t,label,plan[step][1],rank_weight)
+            if flat:
+                loss=F.cross_entropy(model(x),label)
+                parts=loss.detach().reshape(1)
+            else:
+                a_logits,t=model(x)
+                loss,parts=objective(a_logits,t,label,plan[step][1],rank_weight)
             components+=parts*len(label)
             require(torch.isfinite(loss).item(),'Nonfinite loss')
             scaler.scale(loss).backward()
@@ -208,12 +219,12 @@ def train(a):
             scaler.update()
             running+=loss.item()*len(label)
         scheduler.step()
-        prob=predict(model,val_loader,device)
+        prob=infer(model,val_loader,device)
         require(np.isfinite(prob).all(),'Nonfinite scores')
         score=metrics(y,prob)
         target=y
         epoch_log=dict(epoch=epoch,plan_sha256=plan_hash,pairs_by_region=per_region,
-            component_losses=dict(zip(['anatomy','status','rank_unweighted'],(components/len(data)).tolist())),lr=lr,train_loss=running/len(data),
+            component_losses=dict(zip(loss_names,(components/len(data)).tolist())),lr=lr,train_loss=running/len(data),
             validation_loss=float(-np.log(prob[np.arange(len(y)),target].clip(1e-12)).mean()),
             macro_region_auroc=score['macro_region_auroc'],seconds=round(time.monotonic()-now,2))
         history.append(epoch_log)
@@ -228,7 +239,7 @@ def train(a):
     require(chosen>0,'No checkpoint selected')
     bp=torch.load(out/'best.pt',map_location='cpu',weights_only=True)
     model.load_state_dict(bp['model'])
-    prob=predict(model,val_loader,device)
+    prob=infer(model,val_loader,device)
     score=metrics(y,prob)
     require(abs(best-score['macro_region_auroc'])<1e-5,'Best checkpoint parity failed')
     with (out/'validation_predictions.csv').open('w',encoding='utf8',newline='') as f:
