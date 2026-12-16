@@ -62,11 +62,23 @@ Compared with wide sharing, the five-backbone mean gain was +0.65 points after d
 
 The joint error breakdown explains much of the difference. Average status-only mistakes per 1,826 images were 416.9 for wide sharing, 395.3 for independent attention and 386.4 for plain classification. Independent attention had high anatomical accuracy (98.67%). The priority is status discrimination within regions.
 
+### Would knowing the correct anatomy close the gap?
+
+As a post hoc diagnostic, we used the supplied region to select its two joint probabilities for each validation image. We divided the positive probability by their sum. This diagnostic uses extra label information unavailable in our image-only experiment. It changes how existing predictions are read, without retraining. It is neither an upper bound nor a new model score.
+
+| Method | Image alone | Given correct region | Change in percentage points |
+|---|---:|---:|---:|
+| Independent regional attention | 86.55% | 86.77% | +0.22 |
+| Wide shared attention | 85.71% | 85.75% | +0.04 |
+| Plain classifier | 87.48% | 87.54% | +0.06 |
+
+The gap to plain classification shrank from 0.92 to 0.76 points using unrounded scores. Even with the correct region, independent pooling trailed plain on the same four additional backbones. This supports testing the features used for conditional status prediction. It cannot identify the cause of the gap. See the [75 paired readings](known_region.csv).
+
 ## Audit, uncertainty and limitations
 
 The 72 jobs used 1,350 epochs and approximately 43.15 cumulative T4 hours. Median best epoch was 10 and median stopping epoch 17. Only 10g, 11b11 and 11d02 reached epoch 35. In 64 runs minimum validation loss occurred before maximum regional AUROC. The final epoch averaged 0.98 points below the selected epoch. These diagnostics support retaining the stopping policy for matched comparisons. They cannot establish an optimal epoch budget.
 
-Notebook code, archive CRC, SHA-256 digests, split, batch plans, schedules, labels, saved predictions, recorded metrics and last checkpoint metadata were checked. The 11d05 notebook ended after successful training without executing its final checks. The original launcher verification cell was rerun locally against its original ZIP. The archived notebook remains unchanged. Pretrained weights and each selected model were checked locally. Individual predictions, returned notebooks, full ZIPs and checkpoints remain private. The last checkpoint including optimizer state stays inside each original ZIP to avoid duplicate storage. Saved-version URLs were not included with the returned paths.
+Notebook code, archive CRC, SHA-256 digests, split, batch plans, schedules, labels, saved predictions, recorded metrics and last checkpoint metadata were checked. The 11d05 notebook ended after successful training without executing its final checks. The original launcher verification cell was rerun locally against its original ZIP. The archived notebook remains unchanged. Pretrained weights and each selected model were checked locally. All 131,472 replayed validation predictions across the 72 new runs retained the original winning class. Individual predictions, returned notebooks, full ZIPs and checkpoints remain private. The last checkpoint including optimizer state stays inside each original ZIP to avoid duplicate storage. Saved-version URLs were not included with the returned paths.
 
 For each comparison the same image-family multiplicities were applied across all checkpoints. We computed 3,000 valid paired percentile bootstrap draws from the 1,547 validation families, using seed 17. The sampling unit is an image-similarity family. Patient independence cannot be established. Reported intervals condition on the chosen checkpoints, fixed seeds and five specific backbones. Repeated model selection, new training samples, other architectures and external distribution shifts are outside them. The many contrasts are exploratory and unadjusted. At 99% the five-backbone AUROC difference over wide was +0.04 to +1.59, and against plain was −2.22 to +0.24. Use these as sensitivity checks only. The same validation sample across all runs is a single cohort.
 
@@ -83,6 +95,7 @@ python scripts/audit_09_11.py
 python scripts/replay_09_11.py
 python scripts/compare_09_11.py
 python scripts/report_09_11.py
+python scripts/diagnose_region_09_11.py
 ~~~
 
 Run locally with the verified V2 tree, Kaggle exports, original weights and previous archive. The first two checks are independent. The final comparison requires both audit records for each run.
