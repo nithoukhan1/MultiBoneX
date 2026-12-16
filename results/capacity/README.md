@@ -52,7 +52,7 @@ Paired 95% intervals for the differences were +1.17 to +4.33 points for joint ma
 
 The other two independent checkpoints are 04e and 05c. New exports match [revision 2c7e7fa](https://github.com/nithoukhan1/MultiBoneX/commit/2c7e7fa787e5ed41b74e7954d9ac00492d2923df). Checks covered executed cells, ZIP integrity, artifact hashes, split and label order, training pairs, schedule, logs, last checkpoint metadata and independent metric calculation. All four best checkpoints reproduced the 1,826 validation predictions with no change in the winning joint label and maximum absolute probability discrepancy below 0.000005. Private artifacts are archived under the corresponding seed and job. Kaggle saved-version links remain pending.
 
-## Next comparison, recorded before phase 07 results
+## Phase 07 plan, recorded before the comparison
 
 The earlier 03a EfficientNet-B3 with convolutional block attention module (CBAM) reached 0.8780 on seed 17 with mixed precision and ordinary shuffled batches. We cannot infer superiority from the present comparison. Reuse that 22-class architecture and joint cross-entropy while matching the independent model's split, initialization source, float32 precision, batches, augmentation, optimizer, cosine schedule and selection rule. CBAM has 11,025,056 parameters. Treat this as a practical baseline comparison. It adapts the published-style architecture to V2. The V1 results require a separate reproduction protocol.
 
@@ -60,7 +60,7 @@ The earlier 03a EfficientNet-B3 with convolutional block attention module (CBAM)
 - [07b CBAM, seed 41](../../notebooks/07b_cbam22_seed41.ipynb) pairs with 05c.
 - [07c CBAM, seed 73](../../notebooks/07c_cbam22_seed73.ipynb) pairs with 06c.
 
-Use separate private Kaggle sessions with the same MultiBoneX version, one GPU each and internet enabled. Save Version and Run All. Keep the full ZIP and executed notebook for each under the linked filename stem. No other inputs are needed. Jobs may run in parallel. All three launchers pin [revision 94b806a](https://github.com/nithoukhan1/MultiBoneX/commit/94b806a133c855c65a1f6a3564d5c28a1c781015). Local training-only fixtures and reload checks passed. Full runs are pending.
+Use separate private Kaggle sessions with the same MultiBoneX version, one GPU each and internet enabled. Save Version and Run All. Keep the full ZIP and executed notebook for each under the linked filename stem. No other inputs are needed. Jobs may run in parallel. All three launchers pin [revision 94b806a](https://github.com/nithoukhan1/MultiBoneX/commit/94b806a133c855c65a1f6a3564d5c28a1c781015). Local training-only fixtures and reload checks passed. All three runs have since been verified. See the [matched CBAM results](../matched_cbam/README.md).
 
 Report independent minus CBAM by seed and as a paired mean using the same 11-region endpoint, family intervals and sensitivity checks. Preserve joint macro F1 and joint accuracy as secondary endpoints. Report the result even if CBAM wins. A positive result would motivate confirmation after a protocol freeze. If the reference is competitive, narrow claims to the controlled pooling comparison. Do not access the official test set or claim a novel architecture based on this validation exercise alone.
 
