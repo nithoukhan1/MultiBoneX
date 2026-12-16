@@ -13,7 +13,7 @@ import torchvision, platform
 from train_baseline import (SPLIT,REGIONS,LABELS,Images,split_rows,metrics,atomic_save,
                             save_json,digest,require)
 
-ARMS=('late','early','late_rank','early_rank','independent','shared','cbam22')
+ARMS=('late','early','late_rank','early_rank','independent','shared','cbam22','wide')
 
 class RegionalModel(nn.Module):
     def __init__(self,arm,weights):
@@ -26,7 +26,7 @@ class RegionalModel(nn.Module):
         self.emb=nn.Embedding(11,32)
         self.status=nn.Sequential(nn.Linear(160,128),nn.SiLU(),nn.Linear(128,1))
         self.mode=arm.split('_')[0]
-        if self.mode in ('independent','shared'):
+        if self.mode in ('independent','shared','wide'):
             self.scorers=nn.ModuleList([nn.Sequential(nn.Linear(128,64),nn.Tanh(),nn.Linear(64,1,bias=False)) for _ in REGIONS])
         else:
             self.token=nn.Linear(128,64)
@@ -40,8 +40,11 @@ class RegionalModel(nn.Module):
                 h=self.local(x).flatten(2).transpose(1,2)
         a=self.anatomy(x.mean((2,3))).float()
         e=self.emb.weight
-        if self.mode in ('independent','shared'):
+        if self.mode in ('independent','shared','wide'):
             scores=torch.cat([s(h) for s in self.scorers],dim=2).transpose(1,2)
+            if self.mode=='wide':
+                # One 704-unit scorer in 11 blocks. Match initial score scale in expectation.
+                scores=scores.sum(dim=1,keepdim=True)/(len(self.scorers)**0.5)
         else:
             # A common offset in the late arm preserves the same parameter count.
             # All region candidates then share one location distribution.
