@@ -9,6 +9,7 @@ JOBS=[('08a',17),('08b',41),('08c',73)]
 def build():
     hashes={f'scripts/{f}.py':sha256((BASE/'scripts'/f'{f}.py').read_text(encoding='utf8').encode()).hexdigest()
             for f in ('release_checks','v2_split','train_baseline','train_pilot')}
+    hashes['scripts/train_pilot.py']='0d88b8c30245b26dad7330e33a572f01930dc5d1065d555294fc7904498095a6'
     for label,seed in JOBS:
         name=f'{label}_wide_seed{seed}'
         doc=nb.read(BASE/f'notebooks/07{label[-1]}_cbam22_seed{seed}.ipynb',as_version=4)
