@@ -14,7 +14,8 @@ from train_baseline import (SPLIT,REGIONS,LABELS,Images,split_rows,metrics,atomi
                             save_json,digest,require)
 
 FLAT_ARMS=('cbam22','flat22','se22','binary')
-ARMS=('late','early','late_rank','early_rank','independent','shared','wide','uniform')+FLAT_ARMS
+RESIDUAL_ARMS=('residual','residual_rank','residual_uniform','residual_swap')
+ARMS=('late','early','late_rank','early_rank','independent','shared','wide','uniform')+FLAT_ARMS+RESIDUAL_ARMS
 
 def build_flat(arm,weights):
     from train_baseline import network
@@ -151,10 +152,14 @@ def predict(model,loader,device):
 def train(a):
     started=time.monotonic()
     final_grid=getattr(a,'final_grid',False)
+    residual=a.arm in RESIDUAL_ARMS
+    if residual:
+        import residual13
+        require(final_grid and a.backbone=='convnext_tiny','Phase 13 requires the final ConvNeXt-Tiny grid')
     if final_grid:
         net=getattr(a,'backbone',None)
         require((a.arm in ('wide','independent') and net in (None,'convnext_tiny')) or
-                (a.arm=='uniform' and net=='convnext_tiny'),
+                (a.arm=='uniform' and net=='convnext_tiny') or residual,
                 'Unsupported backbone or pooling method for the final grid')
     root,out=Path(a.root),Path(a.out)
     out.mkdir(parents=True,exist_ok=True)
@@ -193,7 +198,10 @@ def train(a):
     flat=a.arm in FLAT_ARMS
     binary=a.arm=='binary'
     if backbone:
-        model=build_cross(backbone,a.arm,weights,RegionalHead,final_grid=final_grid).to(device)
+        if residual:
+            model=build_cross(backbone,'independent',weights,residual13.residual_head(RegionalHead),final_grid=True).to(device)
+        else:
+            model=build_cross(backbone,a.arm,weights,RegionalHead,final_grid=final_grid).to(device)
         from train_baseline import predict as flat_predict
         infer=flat_predict if flat else predict
     elif flat:
@@ -219,6 +227,9 @@ def train(a):
                    status_grid=[7,7],projection_channels=128)
         if a.arm=='uniform':
             cfg.update(status_pooling='uniform_mean',spatial_locations=49,attention_scorers=0)
+    if residual:
+        cfg.update(residual13.configure(a.arm))
+        loss_names=residual13.PARTS
     save_json(out/'config.json',cfg)
     optimizer=torch.optim.AdamW(model.parameters(),lr=cfg['lr'],weight_decay=cfg['weight_decay'])
     scheduler=torch.optim.lr_scheduler.CosineAnnealingLR(optimizer,a.epochs)
@@ -256,6 +267,7 @@ def train(a):
         plan_hash=digest(json.dumps(plan,separators=(',',':')).encode())
         loader=DataLoader(data,batch_sampler=[ids for ids,_ in plan],generator=g,num_workers=a.workers,pin_memory=True)
         components=torch.zeros(len(loss_names),device=device)
+        swap_count=torch.zeros((),device=device)
         model.train()
         running=0.
         now=time.monotonic()
@@ -266,6 +278,9 @@ def train(a):
             if flat:
                 loss=F.cross_entropy(model(x),label%2 if binary else label)
                 parts=loss.detach().reshape(1)
+            elif residual:
+                loss,parts,swaps=residual13.objective(model.head,model(x),label,plan[step][1],a.arm)
+                swap_count+=swaps
             else:
                 a_logits,t=model(x)
                 loss,parts=objective(a_logits,t,label,plan[step][1],rank_weight)
@@ -285,6 +300,9 @@ def train(a):
             component_losses=dict(zip(loss_names,(components/len(data)).tolist())),lr=lr,train_loss=running/len(data),
             validation_loss=float(-np.log(prob[np.arange(len(y)),target].clip(1e-12)).mean()),
             macro_region_auroc=score['macro_region_auroc'],seconds=round(time.monotonic()-now,2))
+        if a.arm=='residual_swap':
+            epoch_log['swap_stronger_pairs']=int(swap_count.item())
+            epoch_log['swap_stronger_fraction']=swap_count.item()/max(1,sum(per_region.values()))
         history.append(epoch_log)
         print(epoch_log,flush=True)
         if score['macro_region_auroc']>best:

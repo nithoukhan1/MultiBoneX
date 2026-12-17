@@ -15,7 +15,13 @@ JOBS = {
     '12d': ('efficientnet_b3', 'independent'),
 }
 # Keep the Phase 12 archive and launcher iteration limited to the original four jobs.
-FINAL_JOBS = {**JOBS, '13a': ('convnext_tiny', 'uniform')}
+RESIDUAL_JOBS = {
+    '13b': ('convnext_tiny','residual'),
+    '13c': ('convnext_tiny','residual_rank'),
+    '13d': ('convnext_tiny','residual_uniform'),
+    '13e': ('convnext_tiny','residual_swap'),
+}
+FINAL_JOBS = {**JOBS, '13a': ('convnext_tiny', 'uniform'), **RESIDUAL_JOBS}
 # Final-stage projection replaces 384 or 136 input channels by 768 or 1536.
 SPECS = {
     'convnext_tiny': (28039628, 768, '983f1562536e84ff750a1576fb08e54de751dbf2e17c0d8a4a13704341fdcd3d'),
@@ -36,6 +42,8 @@ METRICS = ('macro_region_auroc','joint_macro_f1','joint_accuracy','overall_auroc
 def spec(job):
     net, arm = FINAL_JOBS[job]
     count, channels, wsha = SPECS[net]
+    if job in RESIDUAL_JOBS:
+        count += 11*128
     if arm == 'uniform':
         # Drop eleven 128 -> 64 (bias) -> 1 (no bias) attention scorers.
         count -= 11 * (128*64 + 64 + 64)
@@ -78,6 +86,13 @@ def verify(folder, job, seed, rev, *, fixture=False):
                     train_size=44 if fixture else 7306, validation_size=0 if fixture else 1826, test_size=0)
     if arm == 'uniform':
         expected.update(status_pooling='uniform_mean',spatial_locations=49,attention_scorers=0)
+    if job in RESIDUAL_JOBS:
+        ranked = job!='13b'
+        reference = {'13b':'none','13c':'ordinary','13d':'uniform','13e':'uniform_or_exchange'}[job]
+        expected.update(status_pooling='centered_residual',spatial_locations=49,attention_scorers=11,
+                        baseline_weight=.5,corrected_weight=.5,correction_bound=1.,
+                        ranking_scope='scorers_only' if ranked else 'none',ranking_reference=reference,
+                        ranking_margin=.1 if ranked else 0.,ranking_weight=.1 if ranked else 0.)
     for key, value in expected.items():
         check(cfg.get(key) == value, f'{job} seed {seed} unexpected {key}: {cfg.get(key)}')
     check(result['kind'] == ('training_fixture_only' if fixture else 'validation_only')
@@ -90,8 +105,19 @@ def verify(folder, job, seed, rev, *, fixture=False):
     if not fixture:
         check(hist[0]['plan_sha256'] == FIRST[seed], 'Batch plan differs from prior phases')
         check(all(sum(e['pairs_by_region'].values()) == 3094 for e in hist), 'Wrong pairing')
-    check(all(set(e['component_losses']) == {'anatomy','status','rank_unweighted'} for e in hist),
+    parts = {'anatomy','rank_unweighted'} | ({'baseline_status','corrected_status'} if job in RESIDUAL_JOBS else {'status'})
+    check(all(set(e['component_losses']) == parts for e in hist),
           'Unexpected objective')
+    if job in RESIDUAL_JOBS:
+        for e in hist:
+            c=e['component_losses']
+            total=c['anatomy']+.5*(c['baseline_status']+c['corrected_status'])+cfg['ranking_weight']*c['rank_unweighted']
+            check(math.isclose(total,e['train_loss'],rel_tol=1e-5), 'Inconsistent component losses')
+            check(c['rank_unweighted']>=0 and (job!='13b' or c['rank_unweighted']==0),'Invalid ranking loss')
+            if job=='13e':
+                count=sum(e['pairs_by_region'].values())
+                check(0<=e['swap_stronger_pairs']<=count and math.isclose(e['swap_stronger_fraction'],
+                      e['swap_stronger_pairs']/max(count,1)), 'Invalid exchange diagnostics')
     metrics = result['metrics']
     check(len(metrics['regional_auroc']) == 11 and len(cfg['class_order']) == 22, 'Missing classes')
     check(abs(metrics['macro_region_auroc']-hist[best-1]['macro_region_auroc']) < 1e-5, 'Best AUROC mismatch')
