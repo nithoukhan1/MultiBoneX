@@ -1,6 +1,6 @@
 # Phase 13 · Does anatomical attention add useful information?
 
-Five independent Kaggle notebooks are ready. Each runs seeds 17, 41 and 73 in separate processes. All 15 full fits are pending. This is a validation study. Keep the [confirmation register](PHASE_13_REVIEW.md) separate and the official test closed.
+All 15 runs are verified. See the [validation results and decision](../results/phase13/README.md). The following instructions document the original workflow. The [confirmation register](PHASE_13_REVIEW.md) remains a draft and the official test stays closed.
 
 ## Launch guide
 
