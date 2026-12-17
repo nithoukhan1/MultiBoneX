@@ -93,10 +93,10 @@ class Encoder(nn.Module):
 class ComparisonModel(nn.Module):
     def __init__(self,encoder,arm,head_type,final_grid=False):
         super().__init__()
-        if arm not in METHODS:
-            raise ValueError('Unknown Phase 11 method '+arm)
+        if arm not in METHODS and not (arm=='uniform' and final_grid and encoder.name=='convnext_tiny'):
+            raise ValueError('Unsupported backbone method '+arm)
         self.encoder=encoder
-        self.regional=arm in ('wide','independent')
+        self.regional=arm in ('wide','independent','uniform')
         self.final_grid=final_grid
         require(not final_grid or self.regional,'Final grid requires a regional head')
         dim=encoder.spec.final

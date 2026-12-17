@@ -5,7 +5,7 @@ import numpy as np
 import torch
 import phase12 as p
 from audit_pilot import check, code
-from build_phase12 import BASE, HASHES, REV, DEST
+from build_phase12 import BASE, HASHES, REV, DEST, pinned_source
 from cross_backbone import build_cross, locate_weights, SPECS
 from train_pilot import RegionalHead, RegionalModel, Images, LABELS, metrics, predict, split_rows, pair_schedule
 
@@ -29,8 +29,8 @@ def run():
     torch.set_num_threads(3)
     torch.backends.cudnn.benchmark=False
     torch.backends.cudnn.deterministic=True
-    for name,value in HASHES.items():
-        assert sha((BASE/name).read_text(encoding='utf8').encode())==value
+    for name in HASHES:
+        pinned_source(name)
     tr,va=split_rows(ROOT)
     val=Images(ROOT,va,False)
     y=np.array(val.y)

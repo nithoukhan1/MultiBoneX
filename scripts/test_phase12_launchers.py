@@ -11,7 +11,7 @@ import urllib.request
 from unittest.mock import patch
 import nbformat
 import torch
-from build_phase12 import BASE, DEST, REV, HASHES
+from build_phase12 import BASE, DEST, REV, HASHES, pinned_source
 import phase12 as p
 
 
@@ -19,15 +19,16 @@ def simulate(args, job):
     # No study output is touched. Exercise the full-size checks with synthetic records.
     seed = int(args[args.index('--seed')+1])
     folder = Path(args[args.index('--out')+1])
-    assert args == p.command(job,seed,REV,BASE.parent/'MultiBoneX_V2/dataset',folder)
+    assert args == p.command(job,seed,args[args.index('--commit')+1],BASE.parent/'MultiBoneX_V2/dataset',folder)
     assert folder.name == 'seed'+str(seed) and folder.parent.name == p.stem(job)
     folder.mkdir()
-    net,arm = p.JOBS[job]
-    params,c,wsha = p.SPECS[net]
+    net,arm = p.FINAL_JOBS[job]
+    params,c,wsha = p.spec(job)
     classes = [f'c{k}' for k in range(22)]
     def save(name, data):
         (folder/(name+'.json')).write_text(json.dumps(data),encoding='utf8')
-    save('config', dict(seed=seed,arm=arm,backbone=net,commit=REV,weights_sha256=wsha,split_sha256=p.SPLIT,
+    extra = dict(status_pooling='uniform_mean',spatial_locations=49,attention_scorers=0) if arm=='uniform' else {}
+    save('config', dict(seed=seed,arm=arm,backbone=net,commit=args[args.index('--commit')+1],weights_sha256=wsha,split_sha256=p.SPLIT,**extra,
          status_stage='final',status_grid=[7,7],projection_channels=128,local_channels=c,global_channels=c,
          parameters=params,epochs=35,patience=7,precision='float32',lr=.0001,weight_decay=.0001,
          ranking_weight=0.,batch=32,quick=False,train_size=7306,validation_size=1826,test_size=0,class_order=classes))
@@ -43,12 +44,13 @@ def simulate(args, job):
     save('checksums',{name:p.digest(folder/name) for name in p.ARTIFACTS})
 
 
-def main():
-    rows = list(csv.DictReader((DEST/'runs.csv').open()))
-    assert len(rows)==12 and len({r['archive_prefix'] for r in rows})==12
+def check_launchers(dest, revision, hashes, jobs, source):
+    rows = list(csv.DictReader((dest/'runs.csv').open()))
+    assert len(rows)==3*len(jobs) and len({r['archive_prefix'] for r in rows})==len(rows)
+    sources = {name:source(name) for name in hashes}
     root = BASE.parent/'MultiBoneX_V2/dataset'
-    for job,(net,arm) in p.JOBS.items():
-        path = DEST/(p.stem(job)+'.ipynb')
+    for job,(net,arm) in jobs.items():
+        path = dest/(p.stem(job)+'.ipynb')
         doc = nbformat.read(path,as_version=4)
         nbformat.validate(doc)
         code = [cell for cell in doc.cells if cell.cell_type=='code']
@@ -56,7 +58,7 @@ def main():
         cfg,setup,launch,report = [cell.source for cell in code]
         env = {}
         exec(cfg,env)
-        assert env['JOB']==job and env['SEEDS']==p.SEEDS and env['REV']==REV and env['CODE_HASHES']==HASHES
+        assert env['JOB']==job and env['SEEDS']==p.SEEDS and env['REV']==revision and env['CODE_HASHES']==hashes
         assert env['BACKBONE']==net and env['ARM']==arm and env['ROOT_OVERRIDE'] is None
         entries = [r for r in rows if r['stem']==path.stem]
         assert [int(r['seed']) for r in entries]==[17,41,73]
@@ -65,9 +67,8 @@ def main():
         with tempfile.TemporaryDirectory(dir=BASE/'artifacts') as tmp, contextlib.redirect_stdout(io.StringIO()) as output:
             work = Path(tmp)
             def fake_fetch(url,timeout):
-                tail = url.split('/'+REV+'/')[1]
-                assert tail in HASHES
-                return io.BytesIO((BASE/tail).read_text(encoding='utf8').encode())
+                tail = url.split('/'+revision+'/')[1]
+                return io.BytesIO(sources[tail])
             with patch.object(subprocess,'run',side_effect=FileNotFoundError), patch.object(torch.cuda,'is_available',return_value=True), \
                  patch.object(torch.cuda,'get_device_name',return_value='fixture'), patch.object(urllib.request,'urlopen',fake_fetch), \
                  patch.object(tempfile,'mkdtemp',side_effect=lambda prefix:str(work/prefix)):
@@ -77,6 +78,7 @@ def main():
             calls = []
             def fake_train(args,**kwargs):
                 calls.append(args[args.index('--seed')+1])
+                assert args[args.index('--commit')+1]==revision
                 # The mock source clone resolves to another path than the local repository.
                 assert Path(args[2]) == env['CODE']/'scripts/train_pilot.py'
                 args[2] = str(BASE/'scripts/train_pilot.py')
@@ -88,7 +90,7 @@ def main():
                 exec(launch,env)  # Recheck completed folders without launching another fit.
             assert calls==['17','41','73']
             assert abs(env['summary']['metrics']['macro_region_auroc']['mean']-1.31/3)<1e-10
-            assert 'VERIFIED PHASE 12 GROUP '+job.upper() in output.getvalue()
+            assert f'VERIFIED PHASE {job[:2]} GROUP '+job.upper() in output.getvalue()
             exec(report,env)
             (env['group']/'seed41'/'best.pt').write_text('bad fixture')
             try:
@@ -101,4 +103,4 @@ def main():
 
 
 if __name__=='__main__':
-    main()
+    check_launchers(DEST,REV,HASHES,p.JOBS,pinned_source)

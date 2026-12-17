@@ -14,6 +14,8 @@ JOBS = {
     '12c': ('efficientnet_b3', 'wide'),
     '12d': ('efficientnet_b3', 'independent'),
 }
+# Keep the Phase 12 archive and launcher iteration limited to the original four jobs.
+FINAL_JOBS = {**JOBS, '13a': ('convnext_tiny', 'uniform')}
 # Final-stage projection replaces 384 or 136 input channels by 768 or 1536.
 SPECS = {
     'convnext_tiny': (28039628, 768, '983f1562536e84ff750a1576fb08e54de751dbf2e17c0d8a4a13704341fdcd3d'),
@@ -31,8 +33,17 @@ METRICS = ('macro_region_auroc','joint_macro_f1','joint_accuracy','overall_auroc
            'anatomy_accuracy','average_precision','brier')
 
 
+def spec(job):
+    net, arm = FINAL_JOBS[job]
+    count, channels, wsha = SPECS[net]
+    if arm == 'uniform':
+        # Drop eleven 128 -> 64 (bias) -> 1 (no bias) attention scorers.
+        count -= 11 * (128*64 + 64 + 64)
+    return count, channels, wsha
+
+
 def stem(job):
-    net, arm = JOBS[job]
+    net, arm = FINAL_JOBS[job]
     return f'{job}_{net}_{arm}_final'
 
 
@@ -56,8 +67,8 @@ def verify(folder, job, seed, rev, *, fixture=False):
     check(set(sums) == ARTIFACTS, 'Unexpected artifact list')
     for name, expected in sums.items():
         check(digest(folder/name) == expected, f'Artifact digest mismatch in {folder/name}')
-    net, arm = JOBS[job]
-    count, channels, wsha = SPECS[net]
+    net, arm = FINAL_JOBS[job]
+    count, channels, wsha = spec(job)
     cfg, hist, result = read('config'), read('history'), read('metrics')
     expected = dict(arm=arm, backbone=net, seed=seed, commit=rev, weights_sha256=wsha,
                     split_sha256=SPLIT, status_stage='final', status_grid=[7,7], projection_channels=128,
@@ -65,6 +76,8 @@ def verify(folder, job, seed, rev, *, fixture=False):
                     epochs=35, patience=7, precision='float32', lr=0.0001, weight_decay=0.0001,
                     ranking_weight=0.0, batch=4 if fixture else 32, quick=fixture,
                     train_size=44 if fixture else 7306, validation_size=0 if fixture else 1826, test_size=0)
+    if arm == 'uniform':
+        expected.update(status_pooling='uniform_mean',spatial_locations=49,attention_scorers=0)
     for key, value in expected.items():
         check(cfg.get(key) == value, f'{job} seed {seed} unexpected {key}: {cfg.get(key)}')
     check(result['kind'] == ('training_fixture_only' if fixture else 'validation_only')
@@ -98,7 +111,7 @@ def verify(folder, job, seed, rev, *, fixture=False):
 
 
 def command(job, seed, rev, root, folder):
-    net, arm = JOBS[job]
+    net, arm = FINAL_JOBS[job]
     check(seed in SEEDS, 'Unknown seed')
     args = [sys.executable, '-u', str(Path(__file__).resolve().with_name('train_pilot.py')),
             '--arm', arm, '--final-grid', '--commit', rev, '--root', str(root), '--out', str(folder),
@@ -143,7 +156,7 @@ def run_all(job, rev, root, work):
             writer.writeheader()
             writer.writerows(records)
         (group/'seeds.csv.tmp').replace(group/'seeds.csv')
-        print('VERIFIED PHASE 12 SEED', job, seed, row, flush=True)
+        print(f'VERIFIED PHASE {job[:2]} SEED', job, seed, row, flush=True)
     check([r['seed'] for r in records] == [17,41,73] and len({r['best_sha256'] for r in records}) == 3,
           'Missing seed or duplicated checkpoint')
     stats = {}

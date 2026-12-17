@@ -16,10 +16,10 @@ def main():
         plan,cnt=pair_schedule(train,32,seed+1)
         assert sum(cnt.values())==3094
         assert hashlib.sha256(json.dumps(plan,separators=(',',':')).encode()).hexdigest()==expected
-    # Historical notebook pins remain unchanged. Local Phase 12 adds an opt-in feature stage.
+    # Historical launcher pins remain unchanged. The local trainer supports Phase 13A.
     local_hashes={**HASHES11,
-        'scripts/train_pilot.py':'ac9a1bc6f80199b5b4e635a724270944d4802529fc28f5ce562e0a8cec45223e',
-        'scripts/cross_backbone.py':'5036e972d7d5db5d54b465ecc6593c4042cd2fc4eb27ac17641cb53ff2de3fc8'}
+        'scripts/train_pilot.py':'f57f8560740d5695c16c709f7dd2607003a47f9e52182bf71d3ff280ce88a53a',
+        'scripts/cross_backbone.py':'928f760ef62dcc1cb9a408b036c94da5deff0c94a39bd848499dc2196d923048'}
     for file,h in local_hashes.items():
         assert hashlib.sha256((BASE/file).read_text(encoding='utf8').encode()).hexdigest()==h
     rows=select_runs([j[0] for j in jobs()])

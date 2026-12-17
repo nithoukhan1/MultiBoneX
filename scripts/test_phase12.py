@@ -59,7 +59,7 @@ def probe(net, seed):
 
 
 def smoke(job, seed, rev, root, group):
-    net,arm = p.JOBS[job]
+    net,arm = p.FINAL_JOBS[job]
     folder = group/f'seed{seed}'
     cmd = p.command(job,seed,rev,root,folder)
     assert '--final-grid' in cmd and '--quick' not in cmd and '--resume' not in cmd

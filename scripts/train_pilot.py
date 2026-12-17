@@ -47,7 +47,7 @@ class RegionalHead(nn.Module):
         a=self.anatomy(global_features).float()
         e=self.emb.weight
         if self.mode=='uniform':
-            # Same intermediate grid and classifier as independent attention.
+            # Same projected grid and classifier as independent attention.
             z=h.mean(1,keepdim=True).expand(-1,11,-1)
             return a,self.status(torch.cat([z,e.expand(len(h),-1,-1)],dim=-1)).squeeze(-1).float()
         if self.mode in ('independent','shared','wide'):
@@ -152,8 +152,10 @@ def train(a):
     started=time.monotonic()
     final_grid=getattr(a,'final_grid',False)
     if final_grid:
-        require(a.arm in ('wide','independent') and getattr(a,'backbone',None) in (None,'convnext_tiny'),
-                'Phase 12 requires a supported backbone and pooling method')
+        net=getattr(a,'backbone',None)
+        require((a.arm in ('wide','independent') and net in (None,'convnext_tiny')) or
+                (a.arm=='uniform' and net=='convnext_tiny'),
+                'Unsupported backbone or pooling method for the final grid')
     root,out=Path(a.root),Path(a.out)
     out.mkdir(parents=True,exist_ok=True)
     require(not (out/'last.pt').exists() or a.resume,'Use a fresh run folder or --resume')
@@ -215,6 +217,8 @@ def train(a):
         cfg.update(backbone=backbone or 'efficientnet_b3',pretraining='IMAGENET1K_V1',
                    local_channels=channels,global_channels=channels,status_stage='final',
                    status_grid=[7,7],projection_channels=128)
+        if a.arm=='uniform':
+            cfg.update(status_pooling='uniform_mean',spatial_locations=49,attention_scorers=0)
     save_json(out/'config.json',cfg)
     optimizer=torch.optim.AdamW(model.parameters(),lr=cfg['lr'],weight_decay=cfg['weight_decay'])
     scheduler=torch.optim.lr_scheduler.CosineAnnealingLR(optimizer,a.epochs)
@@ -317,7 +321,7 @@ if __name__=='__main__':
     p.add_argument('--manifest')
     p.add_argument('--out',required=True)
     p.add_argument('--arm',required=True,choices=ARMS)
-    p.add_argument('--final-grid',action='store_true',help='Pool final 7x7 features for Phase 12 status classification')
+    p.add_argument('--final-grid',action='store_true',help='Pool final 7x7 features for status classification')
     p.add_argument('--backbone',choices=['densenet121','resnet50','convnext_tiny','swin_t'])
     p.add_argument('--seed',type=int,default=17)
     p.add_argument('--epochs',type=int,default=35)
