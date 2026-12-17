@@ -1,6 +1,6 @@
 # Phase 12 · Four Kaggle notebooks, three seeds per notebook
 
-Prepared 17 December 2026. The [feature-stage question and decision rules](PHASE_12_DECISION.md) are unchanged. The launch unit is now one method and one backbone. Each notebook verifies seed 17 before automatically training 41 and then 73. There is no manual pause between seeds.
+**Completed 17 December 2026.** [All 12 fits verified](../results/phase12/README.md). The original launch instructions follow. The [feature-stage question and decision rules](PHASE_12_DECISION.md) are unchanged. The launch unit is now one method and one backbone. Each notebook verifies seed 17 before automatically training 41 and then 73. There is no manual pause between seeds.
 
 | Wave | Notebook | Backbone | Pooling method | Seeds |
 |---|---|---|---|---|

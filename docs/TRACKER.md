@@ -12,7 +12,8 @@ Updated 17 December 2026. Owner: project researcher. Record dates, immutable evi
 | Source implementation and smoke notebooks | Verified | Local training fixtures and Kaggle seed-17 validation replay completed. |
 | Development pilot | 21 verified runs | [Phase 08 and four-model comparison](../results/wide/README.md). The official test set remains closed. |
 | Full comparison | 72 additional verified runs, 93 total | [Phases 09–11 results and individual reports](../results/cross_backbone/README.md). All 131,472 new validation predictions replayed with unchanged top classes. |
-| Phase 12 final feature grid | Four launchers ready, 0/12 full runs | [Kaggle instructions](PHASE_12.md) and [seed register](../notebooks/phase12/runs.csv). All 12 training-only GPU checks passed. |
+| Phase 12 final feature grid | 12 verified runs, 105 total | [Results and intervals](../results/phase12/README.md). All 21,912 validation predictions replayed with unchanged winning classes. |
+| Phase 13 review | Draft register checked | [Proposed analysis hierarchy](PHASE_13_REVIEW.md). No new training, protocol lock or official test scoring. |
 | Ablations and sensitivity analyses | In progress | Map reassignment, parameter-matched pooling, masked borders and validation family checks completed. |
 | Freeze and internal test | Proposed | [Review eligibility, checkpoints and decision rule](CONFIRMATION_PLAN.md) before locking the evaluator. |
 | External evaluation | Optional, no eligible cohort selected | GRAZPEDWRI-DX excluded due to reported overlap. Evaluate another cohort only after verifying independence and endpoint compatibility. |
@@ -118,8 +119,22 @@ Eleven seed-17, six seed-41 and four seed-73 Kaggle runs have passed validation 
 | 11d13_swin_t_flat22_seed73 | Verified | Swin Transformer Tiny Plain 22 classes / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8760, best epoch / run 6 / 13 |
 | 11d14_swin_t_se22_seed73 | Verified | Swin Transformer Tiny Added SE / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8748, best epoch / run 10 / 17 |
 | 11d15_swin_t_cbam22_seed73 | Verified | Swin Transformer Tiny CBAM / 73 | 1a059ec | 7bea5dfc | URL pending | 1,826 predictions replayed | Mean AUROC 0.8870, best epoch / run 5 / 12 |
+| 12a_seed17 | Verified | ConvNeXt-Tiny wide shared 7 × 7 / 17 | af83742 | 7bea5dfc | URL pending | 1,826 predictions replayed | Regional AUROC 0.8691 |
+| 12a_seed41 | Verified | ConvNeXt-Tiny wide shared 7 × 7 / 41 | af83742 | 7bea5dfc | URL pending | 1,826 predictions replayed | Regional AUROC 0.8591 |
+| 12a_seed73 | Verified | ConvNeXt-Tiny wide shared 7 × 7 / 73 | af83742 | 7bea5dfc | URL pending | 1,826 predictions replayed | Regional AUROC 0.8660 |
+| 12b_seed17 | Verified | ConvNeXt-Tiny independent 7 × 7 / 17 | af83742 | 7bea5dfc | URL pending | 1,826 predictions replayed | Regional AUROC 0.8776 |
+| 12b_seed41 | Verified | ConvNeXt-Tiny independent 7 × 7 / 41 | af83742 | 7bea5dfc | URL pending | 1,826 predictions replayed | Regional AUROC 0.8773 |
+| 12b_seed73 | Verified | ConvNeXt-Tiny independent 7 × 7 / 73 | af83742 | 7bea5dfc | URL pending | 1,826 predictions replayed | Regional AUROC 0.8714 |
+| 12c_seed17 | Verified | EfficientNet-B3 wide shared 7 × 7 / 17 | af83742 | 7bea5dfc | URL pending | 1,826 predictions replayed | Regional AUROC 0.8741 |
+| 12c_seed41 | Verified | EfficientNet-B3 wide shared 7 × 7 / 41 | af83742 | 7bea5dfc | URL pending | 1,826 predictions replayed | Regional AUROC 0.8710 |
+| 12c_seed73 | Verified | EfficientNet-B3 wide shared 7 × 7 / 73 | af83742 | 7bea5dfc | URL pending | 1,826 predictions replayed | Regional AUROC 0.8598 |
+| 12d_seed17 | Verified | EfficientNet-B3 independent 7 × 7 / 17 | af83742 | 7bea5dfc | URL pending | 1,826 predictions replayed | Regional AUROC 0.8704 |
+| 12d_seed41 | Verified | EfficientNet-B3 independent 7 × 7 / 41 | af83742 | 7bea5dfc | URL pending | 1,826 predictions replayed | Regional AUROC 0.8669 |
+| 12d_seed73 | Verified | EfficientNet-B3 independent 7 × 7 / 73 | af83742 | 7bea5dfc | URL pending | 1,826 predictions replayed | Regional AUROC 0.8690 |
 
 ## Decision log
+
+- 2026-12-17 — [Phase 12](../results/phase12/README.md) verified. The final grid helped ConvNeXt-Tiny independent attention on joint classification. EfficientNet-B3 declined on all three seeds. Keep regional AUROC primary and stop expanding the architecture search. Drafted a 51-checkpoint review list.
 
 - 2026-12-17 — Prepared four Phase 12 Kaggle notebooks. Each checks seed 17 and automatically trains seeds 41 and 73 separately. Code pinned to af83742. No official test scoring.
 
