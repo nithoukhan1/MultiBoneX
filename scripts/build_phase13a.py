@@ -2,7 +2,7 @@
 import csv
 import hashlib
 import nbformat as nb
-from build_phase12 import BASE, SETUP, REPORT, LAUNCH, HASHES as PREVIOUS
+from build_phase12 import BASE, SETUP, REPORT, LAUNCH, HASHES as PREVIOUS, pinned_source
 from phase12 import FINAL_JOBS, SEEDS, spec, stem
 
 JOB = '13a'
@@ -42,10 +42,7 @@ print('VERIFIED PHASE 13A COMPLETE', RUN, list(SEEDS))
 
 
 def source(name):
-    data=(BASE/name).read_text(encoding='utf8').encode()
-    if hashlib.sha256(data).hexdigest()!=HASHES[name]:
-        raise ValueError('Unexpected source digest for '+name)
-    return data
+    return pinned_source(name,REV,HASHES)
 
 
 def reference():
@@ -100,6 +97,9 @@ The 7,306 training and 1,826 validation images follow the original split. The 3,
     rows=[dict(id=f'{JOB}_seed{s}',phase='13',backbone=net,method=arm,seed=s,parameters=spec(JOB)[0],
                stem=RUN,notebook=PATH.relative_to(BASE).as_posix(),archive_prefix=f'{RUN}/seed{s}',
                revision=REV,source_sha256=sha) for s in SEEDS]
+    if (DEST/'runs.csv').exists():
+        with (DEST/'runs.csv').open(encoding='utf8',newline='') as stream:
+            rows.extend(r for r in csv.DictReader(stream) if not r['id'].startswith(JOB+'_'))
     with (DEST/'runs.csv').open('w',encoding='utf8',newline='') as stream:
         writer=csv.DictWriter(stream,fieldnames=list(rows[0]),lineterminator='\n')
         writer.writeheader()

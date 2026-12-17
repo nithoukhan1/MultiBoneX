@@ -28,12 +28,23 @@ def simulate(args, job):
     def save(name, data):
         (folder/(name+'.json')).write_text(json.dumps(data),encoding='utf8')
     extra = dict(status_pooling='uniform_mean',spatial_locations=49,attention_scorers=0) if arm=='uniform' else {}
+    rank_weight = 0.
+    components = dict(anatomy=1,status=1,rank_unweighted=1)
+    diagnostic = {}
+    if job in p.RESIDUAL_JOBS:
+        from residual13 import configure
+        extra = configure(arm)
+        rank_weight = extra.pop('ranking_weight')
+        components = dict(anatomy=1,baseline_status=1,corrected_status=1,rank_unweighted=float(job!='13b'))
+        diagnostic = dict(train_loss=2.+rank_weight)
+        if job=='13e':
+            diagnostic.update(swap_stronger_pairs=1547,swap_stronger_fraction=.5)
     save('config', dict(seed=seed,arm=arm,backbone=net,commit=args[args.index('--commit')+1],weights_sha256=wsha,split_sha256=p.SPLIT,**extra,
          status_stage='final',status_grid=[7,7],projection_channels=128,local_channels=c,global_channels=c,
          parameters=params,epochs=35,patience=7,precision='float32',lr=.0001,weight_decay=.0001,
-         ranking_weight=0.,batch=32,quick=False,train_size=7306,validation_size=1826,test_size=0,class_order=classes))
+         ranking_weight=rank_weight,batch=32,quick=False,train_size=7306,validation_size=1826,test_size=0,class_order=classes))
     save('history',[dict(epoch=i+1,macro_region_auroc=seed/100,plan_sha256=p.FIRST[seed],
-         component_losses=dict(anatomy=1,status=1,rank_unweighted=1),pairs_by_region={'example':3094}) for i in range(8)])
+         component_losses=components,pairs_by_region={'example':3094},**diagnostic) for i in range(8)])
     scores = {k:seed/100 for k in p.METRICS}
     scores['regional_auroc'] = {str(i):seed/100 for i in range(11)}
     save('metrics',dict(kind='validation_only',arm=arm,best_epoch=1,best_reload_passed=True,epochs_run=8,
@@ -46,6 +57,7 @@ def simulate(args, job):
 
 def check_launchers(dest, revision, hashes, jobs, source):
     rows = list(csv.DictReader((dest/'runs.csv').open()))
+    rows = [r for r in rows if r['id'].split('_')[0] in jobs]
     assert len(rows)==3*len(jobs) and len({r['archive_prefix'] for r in rows})==len(rows)
     sources = {name:source(name) for name in hashes}
     root = BASE.parent/'MultiBoneX_V2/dataset'
@@ -92,6 +104,13 @@ def check_launchers(dest, revision, hashes, jobs, source):
             assert abs(env['summary']['metrics']['macro_region_auroc']['mean']-1.31/3)<1e-10
             assert f'VERIFIED PHASE {job[:2]} GROUP '+job.upper() in output.getvalue()
             exec(report,env)
+            if job.startswith('13'):
+                assert f'VERIFIED PHASE {job.upper()} COMPLETE' in output.getvalue()
+                table=env['pd'].read_csv(env['group']/f'12b_minus_{job}.csv')
+                assert len(table)==12 and set(table.seed)==set(p.SEEDS)
+                for row in table.itertuples():
+                    expected=(row.attention_12b-row.seed/100)*(1 if row.metric=='brier' else 100)
+                    assert abs(row.delta-expected)<1e-8
             (env['group']/'seed41'/'best.pt').write_text('bad fixture')
             try:
                 exec(launch,env)

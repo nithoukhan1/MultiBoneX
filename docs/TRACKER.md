@@ -14,6 +14,7 @@ Updated 17 December 2026. Owner: project researcher. Record dates, immutable evi
 | Full comparison | 72 additional verified runs, 93 total | [Phases 09–11 results and individual reports](../results/cross_backbone/README.md). All 131,472 new validation predictions replayed with unchanged top classes. |
 | Phase 12 final feature grid | 12 verified runs, 105 total | [Results and intervals](../results/phase12/README.md). All 21,912 validation predictions replayed with unchanged winning classes. |
 | Phase 13A exploratory control | Prepared, 0/3 full fits | [Uniform pooling on the final grid](PHASE_13A.md). Recheck against the corresponding 12B seed. |
+| Phase 13B–E residual attention and ranking | Prepared, 0/12 full fits | [Launch guide and comparisons](PHASE_13.md). All three seeds per notebook. |
 | Phase 13 review | Draft register checked | [Proposed analysis hierarchy](PHASE_13_REVIEW.md). No new training, protocol lock or official test scoring. |
 | Ablations and sensitivity analyses | In progress | Map reassignment, parameter-matched pooling, masked borders and validation family checks completed. |
 | Freeze and internal test | Proposed | [Review eligibility, checkpoints and decision rule](CONFIRMATION_PLAN.md) before locking the evaluator. |
@@ -135,8 +136,22 @@ Eleven seed-17, six seed-41 and four seed-73 Kaggle runs have passed validation 
 | 13a_seed17 | Prepared | ConvNeXt-Tiny uniform 7 × 7 / 17 | 2cbca71 | 7bea5dfc | Pending | GPU fixture passed | Awaiting Kaggle |
 | 13a_seed41 | Prepared | ConvNeXt-Tiny uniform 7 × 7 / 41 | 2cbca71 | 7bea5dfc | Pending | GPU fixture passed | Awaiting Kaggle |
 | 13a_seed73 | Prepared | ConvNeXt-Tiny uniform 7 × 7 / 73 | 2cbca71 | 7bea5dfc | Pending | GPU fixture passed | Awaiting Kaggle |
+| 13b_seed17 | Prepared | ConvNeXt-Tiny Residual attention / 17 | ee9d971 | 7bea5dfc | Pending | GPU fixture passed | Awaiting Kaggle |
+| 13b_seed41 | Prepared | ConvNeXt-Tiny Residual attention / 41 | ee9d971 | 7bea5dfc | Pending | GPU fixture passed | Awaiting Kaggle |
+| 13b_seed73 | Prepared | ConvNeXt-Tiny Residual attention / 73 | ee9d971 | 7bea5dfc | Pending | GPU fixture passed | Awaiting Kaggle |
+| 13c_seed17 | Prepared | ConvNeXt-Tiny Ordinary ranking / 17 | ee9d971 | 7bea5dfc | Pending | GPU fixture passed | Awaiting Kaggle |
+| 13c_seed41 | Prepared | ConvNeXt-Tiny Ordinary ranking / 41 | ee9d971 | 7bea5dfc | Pending | GPU fixture passed | Awaiting Kaggle |
+| 13c_seed73 | Prepared | ConvNeXt-Tiny Ordinary ranking / 73 | ee9d971 | 7bea5dfc | Pending | GPU fixture passed | Awaiting Kaggle |
+| 13d_seed17 | Prepared | ConvNeXt-Tiny Uniform-reference ranking / 17 | ee9d971 | 7bea5dfc | Pending | GPU fixture passed | Awaiting Kaggle |
+| 13d_seed41 | Prepared | ConvNeXt-Tiny Uniform-reference ranking / 41 | ee9d971 | 7bea5dfc | Pending | GPU fixture passed | Awaiting Kaggle |
+| 13d_seed73 | Prepared | ConvNeXt-Tiny Uniform-reference ranking / 73 | ee9d971 | 7bea5dfc | Pending | GPU fixture passed | Awaiting Kaggle |
+| 13e_seed17 | Prepared | ConvNeXt-Tiny Dual-reference ranking / 17 | ee9d971 | 7bea5dfc | Pending | GPU fixture passed | Awaiting Kaggle |
+| 13e_seed41 | Prepared | ConvNeXt-Tiny Dual-reference ranking / 41 | ee9d971 | 7bea5dfc | Pending | GPU fixture passed | Awaiting Kaggle |
+| 13e_seed73 | Prepared | ConvNeXt-Tiny Dual-reference ranking / 73 | ee9d971 | 7bea5dfc | Pending | GPU fixture passed | Awaiting Kaggle |
 
 ## Decision log
+
+- 2026-12-17 — Prepared all five [Phase 13 launchers](PHASE_13.md). Local GPU checks and simulated notebook checks passed. Awaiting five Kaggle archives and executed notebooks.
 
 - 2026-12-17 — Phase 13A prepared for a single Kaggle version. Uniform pooling applies from initialization through inference. All seed fixtures passed. The official test remains closed.
 

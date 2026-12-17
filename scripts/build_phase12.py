@@ -78,20 +78,20 @@ display(pd.DataFrame(summary['metrics']).T)
 print('Save the complete Kaggle output ZIP and executed notebook as',RUN+'.zip','and',RUN+'.ipynb')
 """
 
-def pinned_source(name):
+def pinned_source(name,revision=REV,hashes=HASHES):
     """Resolve historical launcher dependencies after later trainers change."""
-    expected=HASHES[name]
-    for path in (BASE/name, BASE/'artifacts'/'pinned'/REV/name):
+    expected=hashes[name]
+    for path in (BASE/name, BASE/'artifacts'/'pinned'/revision/name):
         if path.is_file():
             data=path.read_text(encoding='utf8').encode()
             if hashlib.sha256(data).hexdigest()==expected:
                 return data
     from urllib.request import urlopen
-    url=f'https://raw.githubusercontent.com/nithoukhan1/MultiBoneX/{REV}/{name}'
+    url=f'https://raw.githubusercontent.com/nithoukhan1/MultiBoneX/{revision}/{name}'
     with urlopen(url,timeout=60) as stream:
         data=stream.read()
     if hashlib.sha256(data).hexdigest()!=expected:
-        raise RuntimeError('Unexpected Phase 12 source digest for '+name)
+        raise RuntimeError('Unexpected source digest for '+name+' at '+revision)
     return data
 
 

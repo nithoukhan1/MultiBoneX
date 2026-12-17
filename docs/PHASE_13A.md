@@ -1,6 +1,6 @@
 # Phase 13A · ConvNeXt-Tiny with uniform spatial pooling
 
-[Import notebook](../notebooks/phase13/13a_convnext_tiny_uniform_final.ipynb) · [Three-seed register](../notebooks/phase13/runs.csv) · [Phase 12 results](../results/phase12/README.md)
+[Import notebook](../notebooks/phase13/13a_convnext_tiny_uniform_final.ipynb) · [Phase 13 register](../notebooks/phase13/runs.csv) · [Phase 12 results](../results/phase12/README.md)
 
 17 December 2026. This exploratory control is the first experiment in the [attention extension](ATTENTION_EXTENSION.md). It has no effect on the [draft confirmation register](PHASE_13_REVIEW.md). No test access.
 
@@ -23,7 +23,7 @@ Keep the fixed V2 development split of 7,306 training and 1,826 validation image
 
 Compare **12B minus 13A** within seed. Positive differences in regional AUROC, joint macro F1 and joint accuracy favor learned attention. They are in percentage points. Positive Brier differences favor uniform pooling and stay in original units. The embedded reference values come from the verified Phase 12 table and are used only after fitting and selection.
 
-Recheck archive integrity, schedules, predictions and checkpoint replay locally. Compute paired intervals across the same image-similarity families before interpreting differences. Show all three seeds and compare cost and calibration. If 13A performs similarly or better, keep it as a serious baseline. A small difference cannot prove equivalence. Do not launch 13B–13E automatically.
+Recheck archive integrity, schedules, predictions and checkpoint replay locally. Compute paired intervals across the same image-similarity families before interpreting differences. Show all three seeds and compare cost and calibration. If 13A performs similarly or better, keep it as a serious baseline. A small difference cannot prove equivalence. The [remaining Phase 13 experiments](PHASE_13.md) can run independently.
 
 ## Engineering checks
 

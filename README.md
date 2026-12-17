@@ -1,6 +1,6 @@
 # MultiBoneX classification study
 
-**17 December 2026** · [Phase 13A Kaggle notebook and instructions](docs/PHASE_13A.md) · [Phase 12 results](results/phase12/README.md) · [Phases 09–11](results/cross_backbone/README.md) · [Proposed Phase 13 review](docs/PHASE_13_REVIEW.md). The official test remains closed.
+**17 December 2026** · [Phase 13A–E · Five Kaggle notebooks and instructions](docs/PHASE_13.md) · [Phase 12 results](results/phase12/README.md) · [Phases 09–11](results/cross_backbone/README.md) · [Proposed Phase 13 review](docs/PHASE_13_REVIEW.md). The official test remains closed.
 
 **Working title**  
 *Anatomy-Conditioned Multiple-Instance Learning for Joint Region and Abnormality-Status Classification on MultiBoneX V2*

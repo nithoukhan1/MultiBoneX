@@ -16,9 +16,9 @@ def main():
         plan,cnt=pair_schedule(train,32,seed+1)
         assert sum(cnt.values())==3094
         assert hashlib.sha256(json.dumps(plan,separators=(',',':')).encode()).hexdigest()==expected
-    # Historical launcher pins remain unchanged. The local trainer supports Phase 13A.
+    # Historical launcher pins remain unchanged. The local trainer supports Phase 13A-E.
     local_hashes={**HASHES11,
-        'scripts/train_pilot.py':'f57f8560740d5695c16c709f7dd2607003a47f9e52182bf71d3ff280ce88a53a',
+        'scripts/train_pilot.py':'dc8868bcd0bb3c9023dd65241fe821c3112f373bf65629f9ff781b814694fb43',
         'scripts/cross_backbone.py':'928f760ef62dcc1cb9a408b036c94da5deff0c94a39bd848499dc2196d923048'}
     for file,h in local_hashes.items():
         assert hashlib.sha256((BASE/file).read_text(encoding='utf8').encode()).hexdigest()==h
