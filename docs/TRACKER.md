@@ -13,6 +13,7 @@ Updated 17 December 2026. Owner: project researcher. Record dates, immutable evi
 | Development pilot | 21 verified runs | [Phase 08 and four-model comparison](../results/wide/README.md). The official test set remains closed. |
 | Full comparison | 72 additional verified runs, 93 total | [Phases 09–11 results and individual reports](../results/cross_backbone/README.md). All 131,472 new validation predictions replayed with unchanged top classes. |
 | Phase 12 final feature grid | 12 verified runs, 105 total | [Results and intervals](../results/phase12/README.md). All 21,912 validation predictions replayed with unchanged winning classes. |
+| Phase 13A exploratory control | Prepared, 0/3 full fits | [Uniform pooling on the final grid](PHASE_13A.md). Recheck against the corresponding 12B seed. |
 | Phase 13 review | Draft register checked | [Proposed analysis hierarchy](PHASE_13_REVIEW.md). No new training, protocol lock or official test scoring. |
 | Ablations and sensitivity analyses | In progress | Map reassignment, parameter-matched pooling, masked borders and validation family checks completed. |
 | Freeze and internal test | Proposed | [Review eligibility, checkpoints and decision rule](CONFIRMATION_PLAN.md) before locking the evaluator. |
@@ -131,8 +132,13 @@ Eleven seed-17, six seed-41 and four seed-73 Kaggle runs have passed validation 
 | 12d_seed17 | Verified | EfficientNet-B3 independent 7 × 7 / 17 | af83742 | 7bea5dfc | URL pending | 1,826 predictions replayed | Regional AUROC 0.8704 |
 | 12d_seed41 | Verified | EfficientNet-B3 independent 7 × 7 / 41 | af83742 | 7bea5dfc | URL pending | 1,826 predictions replayed | Regional AUROC 0.8669 |
 | 12d_seed73 | Verified | EfficientNet-B3 independent 7 × 7 / 73 | af83742 | 7bea5dfc | URL pending | 1,826 predictions replayed | Regional AUROC 0.8690 |
+| 13a_seed17 | Prepared | ConvNeXt-Tiny uniform 7 × 7 / 17 | 2cbca71 | 7bea5dfc | Pending | GPU fixture passed | Awaiting Kaggle |
+| 13a_seed41 | Prepared | ConvNeXt-Tiny uniform 7 × 7 / 41 | 2cbca71 | 7bea5dfc | Pending | GPU fixture passed | Awaiting Kaggle |
+| 13a_seed73 | Prepared | ConvNeXt-Tiny uniform 7 × 7 / 73 | 2cbca71 | 7bea5dfc | Pending | GPU fixture passed | Awaiting Kaggle |
 
 ## Decision log
+
+- 2026-12-17 — Phase 13A prepared for a single Kaggle version. Uniform pooling applies from initialization through inference. All seed fixtures passed. The official test remains closed.
 
 - 2026-12-17 — [Phase 12](../results/phase12/README.md) verified. The final grid helped ConvNeXt-Tiny independent attention on joint classification. EfficientNet-B3 declined on all three seeds. Keep regional AUROC primary and stop expanding the architecture search. Drafted a 51-checkpoint review list.
 
